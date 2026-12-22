@@ -1,0 +1,391 @@
+@extends('layouts.app')
+
+@section('title', '- Nota frequência')
+@section('content')
+
+
+    <!-- Breadcrumb -->
+
+    <nav class="py-4 px-6 md:py-4 bg-gray-50 border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700"
+        aria-label="Breadcrumb">
+        <ul class="flex items-center space-x-1 md:space-x-2">
+            <li class="flex items-center">
+                <a href="{{ route('home') }}"
+                    class="flex items-center text-sm md:text-base font-medium text-gray-700 hover:text-cyan-600 dark:text-gray-400 dark:hover:text-white">
+
+                    {{ __('Home') }}
+                </a>
+            </li>
+            <li class="flex items-center">
+                <svg class="w-4 h-4 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                    width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="m9 5 7 7-7 7" />
+                </svg>
+                <a href="{{ route('financa') }}"
+                    class="ms-1 text-sm md:text-base font-medium text-gray-700 hover:text-cyan-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">{{ __('Situação Financeira') }}</a>
+            </li>
+
+            <li class="flex items-center">
+                <svg class="w-4 h-4 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                    width="24" height="24" fill="none" viewBox="0 0 24 24">
+                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="m9 5 7 7-7 7" />
+                </svg>
+                <span
+                    class="ms-1 text-sm md:text-base font-medium text-gray-500 md:ms-2 dark:text-gray-400">{{ __('Nota frequência') }}</span>
+            </li>
+        </ul>
+    </nav>
+
+
+    <div class="p-6 bg-white">
+        <div class="flex items-center justify-between">
+            <h1 class="text-base md:text-2xl font-medium text-gray-900">{{ __('Nota frequência') }}</h1>
+        </div>
+
+    </div>
+
+    <!-- Tabela -->
+    <div
+        class="flex flex-col md:flex-row justify-between items-center mb-4 px-4 w-full space-y-4 md:space-y-0 md:space-x-4">
+        <div class="flex flex-col items-center md:flex-row space-y-4 md:space-y-0 md:space-x-4 w-full md:w-auto">
+        </div>
+    </div>
+
+    <div class="overflow-x-auto bg-white p-4 border-y border-gray-200 ">
+        
+        <table id="search-table" class="mx-auto w-full text-left px-4">
+            <thead>
+                <tr class="text-gray-900 border-b text-sm md:text-base dark:text-white">
+                    <th scope="col" class="uppercase font-medium px-4 py-2">N/O</th>
+                    <th scope="col" class="uppercase font-medium px-4 py-2 text-left">{{ __('Disciplina') }}</th>
+                    @foreach ($data['data']['formulas'] as $tt)
+                        @if (str_contains($tt['descricao'], 'Exame')||str_contains($tt['descricao'], 'Nota de Frequencia'))
+                            @continue
+                        @endif
+                        <th class="text-center uppercase font-medium px-4 py-2 text-center">{{ $tt['descricao'] }}</th>
+                    @endforeach
+                    <th class="text-center uppercase font-medium px-4 py-2 text-center">Média</th>
+                    <th class="text-center uppercase font-medium px-4 py-2 text-center">Resultado</th>
+                    <th class="text-center uppercase font-medium px-4 py-2 text-center">Obs</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm md:text-base">
+                @php
+                  function nota_fmt($v, $dec=2) {
+        if ($v === null) return '';
+        $v = trim((string)$v);
+        if ($v === '') return '';
+
+        // Se vier ".50" ou ",50" -> "0.50"
+        if (strpos($v, '.') === 0) $v = '0' . $v;
+        if (strpos($v, ',') === 0) $v = '0' . $v;
+
+        // aceitar vírgula como decimal
+        $v = str_replace(',', '.', $v);
+
+        return number_format((float)$v, $dec, '.', '');
+    }
+                    $numRow = 0;
+                    $p1 = 0;
+                    $p2 = 0;
+                    $p3 = 0;
+                    $p4 = 0;
+                    $ptfr = 0;
+                    $ptfi = 0;
+                    $media = 0;
+                    $prec = 0;
+                    foreach ($data['data']['formulas'] as $p) {
+                        if (str_contains($p['descricao'], 'Teste - 1')) {
+                            $p1 = $p['peso'];
+                        }
+                        if (str_contains($p['descricao'], 'Teste - 2')) {
+                            $p2 = $p['peso'];
+                        }
+                        if (str_contains($p['descricao'], 'Teste - 3') || $p['descricao'] == 'Trabalho - 1') {
+                            
+                            $p3 = $p['peso'];
+                        }
+                        if (str_contains($p['descricao'], 'Teste - 4')) {
+                            $p4 = $p['peso'];
+                        }
+                        if ($p['descricao'] == 'T. Frequência') {
+                            $ptfr = $p['peso'];
+                        }
+                        if ($p['descricao'] == 'T. Recorrência') {
+                            $prec = $p['peso'];
+                        }
+                        if ($p['descricao'] == 'T. Final') {
+                            $ptfi = $p['peso'];
+                        }
+                    }
+                @endphp
+                @foreach ($data['data']['disciplinas'] as $d)
+                    <tr
+                        class="even:bg-gray-50 odd:bg-white hover:bg-slate-100 dark:even:bg-gray-800 dark:odd:bg-gray-900 dark:hover:bg-gray-700">
+
+                        <td class="px-4 py-3 text-gray-700 dark:text-gray-300">
+                            {{ str_pad(++$numRow, 2, '0', STR_PAD_LEFT) }}
+                        </td>
+                        @php
+                            $teste1 = '';
+                            $teste2 = '';
+                            $teste4 = '';
+                            $trabalho1 = '';
+                            $tfrequencia = '';
+                            $tfinal = '';
+                            $trecorrencia = '';
+                            $trecorrenci = 0;
+                            $test1 = 0;
+                            $test2 = 0;
+                            $test4 = 0;
+                            $trabalh1 = 0;
+                            $tfrequenci = 0;
+                            $tfina = 0;
+                            $recor = false;
+                            $forcarreprovar = false;
+                            $trecorrencia = '';
+                            $trecorrenci = 0;
+                            $testee1 = false;
+                            $testee2 = false;
+                            $testee3 = false;
+                            $testee4 = false;
+                            $testee5 = false;
+                        @endphp
+                        <td class="px-4 py-3 text-gray-900 font-medium ">{{ $d['nome'] }}</td>
+                        @php
+                            /* */
+                            
+                            foreach ($data['data']['testes'] as $teste) {
+                                if ($d['abreviatura'] == $teste['abreviatura']) {
+                                    if (str_contains($teste['descricao'], 'Teste - 1') && !empty($teste['tes_valor'])) {
+                                        if (!$testee1) {
+                                            $teste1 = $test1 = $teste['tes_valor'];
+                                            $testee1 = true;
+                                        } else {
+                                            continue;
+                                        }
+                                    }
+                                    if (str_contains($teste['descricao'], 'Teste - 2')) {
+                                        if (!$testee2) {
+                                            $teste2 = $test2 = $teste['tes_valor'];
+                                            $testee2 = true;
+                                        } else {
+                                            continue;
+                                        }
+                                    }
+                                    if (
+                                        str_contains($teste['descricao'], 'Trabalho - 1') ||
+                                        str_contains($teste['descricao'], 'Teste - 3')
+                                    ) {
+                                        // $ = $teste['tes_valor'];
+                                        if (!$testee3) {
+                                          
+                                            $trabalho1 = $trabalh1 = $teste['tes_valor'];
+                                            $testee3 = true;
+                                        } else {
+                                            continue;
+                                        }
+                                    }
+                                    if (
+                                        str_contains($teste['descricao'], 'T. Frequência') &&
+                                        !empty($teste['tes_valor'])
+                                    ) 
+                                    {
+                                        if (!$testee4) {
+                                            $tfrequencia = $teste['tes_valor'];
+                                            $tfrequencia = $tfrequenci = $teste['tes_valor'];
+                                            if (number_format($tfrequenci, 2) < 9.5) {
+                                                $forcarreprovar = true;
+                                            }
+                                            $testee4 = true;
+                                        } else {
+                                            continue;
+                                        }
+                                    } elseif (
+                                        str_contains($teste['descricao'], 'T. Final') &&
+                                        !empty($teste['tes_valor'])
+                                    ) {
+                                        if (!$testee5) {
+                                            $tfinal = $teste['tes_valor'];
+                                            $tfinal = $tfina = $teste['tes_valor'];
+                                            if (number_format($tfina, 2) < 9.5) {
+                                                $recor = true;
+                                            }
+                                            $testee5 = true;
+                                        } else {
+                                            continue;
+                                        }
+                                    } elseif (
+                                        str_contains($teste['descricao'], 'T. Recorrência') &&
+                                        !empty($teste['tes_valor'])
+                                    ) {
+                                        $trecorrencia = $trecorrenci = $teste['tes_valor'];
+                                    } elseif (
+                                        str_contains($teste['descricao'], 'Teste - 4') &&
+                                        !empty($teste['tes_valor'])
+                                    ) {
+                                        $teste4 = $teste['tes_valor'];
+                                    }
+                                }
+                            }
+
+                            $media =
+                                $test1 * $p1 +
+                                $test2 * $p2 +
+                                $trabalh1 * $p3 +
+                                $test4 * $p4 +
+                                $tfrequenci * $ptfr +
+                                $trecorrenci * $prec;
+                            if (!$recor) {
+                                $media = $media + $tfina * $ptfi;
+                                $media = round((float)$media, 2);
+                            }
+
+                            $resultado = '';
+                            if (Str::upper(session('estudante')[0]['grau']) == 'MESTRADO') {
+                                $media = round((float)$media, 0);
+                                $resultado = ($media >= 9.5 && $tfrequenci>=9.5 &&($tfina>=9.5||$trecorrenci>=9.5)  ) ? 'Aprovado' : 'Reprovado';
+
+                                if ($recor && $media <= 9.5) {
+                                    $resultado='Recorrência';
+                                }
+                                if ($forcarreprovar) {
+                                    $resultado='Reprovado';
+                                }
+                            } else {
+                                $resultado = 'Exluído';
+
+                                if (round((float)$media, 2) >= 13.5) {
+                                    $resultado = 'Dispensado';
+                                } elseif ($media >= 9.5) {
+                                    $resultado = 'Admitido';
+                                }
+                                if (session('estudante')[0]['periodo']=='Ensino à Distância (Híbrido)') {
+                                    $resultado = 'Admitido'; 
+                                }
+                            }
+
+
+
+                        @endphp
+                        @foreach ($data['data']['formulas'] as $p)
+                            @if (str_contains($p['descricao'], 'Teste - 1'))
+                            @if(empty($teste1))
+                            <td class="text-center px-4 py-3 text-gray-900 font-medium">d)</td>
+                            @else
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{nota_fmt($teste1)}}</td>
+                                @endif
+                            @endif
+                            @if (str_contains($p['descricao'], 'Teste - 2'))
+                                @if(empty($teste2))
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">d)</td>
+                                @else
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{nota_fmt($teste2)}}</td>
+                                @endif
+                            @endif
+                            @if (str_contains($p['descricao'], 'Teste - 3') || str_contains($p['descricao'], 'Trabalho - 1'))
+                                @if(empty($trabalho1))
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">d)</td>
+                                @else
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{nota_fmt($trabalho1)}}</td>
+                                @endif
+                            @endif
+                            @if (str_contains($p['descricao'], 'Teste - 4'))
+                            @if(empty($teste4))
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">d)</td>
+                                @else
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{nota_fmt($teste4)}}</td>
+                                @endif
+                            @endif
+                            @if ($p['descricao'] == 'T. Frequência')
+                                @if(empty($tfrequencia))
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">d)</td>
+                                @else
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{nota_fmt($tfrequencia)}}</td>
+                                @endif
+                            @endif
+                            @if ($p['descricao'] == 'T. Final')
+                            @if(empty($tfinal))
+                            <td class="text-center px-4 py-3 text-gray-900 font-medium">d)</td>
+                            @else
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{nota_fmt($tfinal)}}</td>
+                                @endif
+                            @endif
+                            @if ($p['descricao'] == 'T. Recorrência')
+                                <td class="text-center px-4 py-3 text-gray-900 font-medium">{{ nota_fmt($trecorrencia)}}</td>
+                            @endif
+                        @endforeach
+
+                        <td class="text-center px-4 py-3 text-gray-900 font-medium {{ ($resultado=='Aprovado' || $resultado=='Admitido' || $resultado=='Dispensado') ? 'text-green-500' : 'text-red-500' }}">
+                            @if (Str::upper(session('estudante')[0]['grau']) == 'MESTRADO')
+                             <b>{{ round((float)$media, 2)>=9.5?nota_fmt(round(number_format(round((float)$media, 2), 2), 2) ):''}}</b>
+                        @else
+                        <b>{{ nota_fmt(round(number_format(round((float)$media, 2), 2), 2) )}}</b>
+                        @endif
+                    </td>
+                    <td class="text-center px-4 py-3 text-gray-900 font-medium {{ ($resultado=='Aprovado' || $resultado=='Admitido' || $resultado=='Dispensado') ? 'text-green-500' : 'text-red-500' }}">
+                         @if((empty($tfinal)&&empty($tfrequencia) && Str::upper(session('estudante')[0]['grau']) == 'MESTRADO')||(empty($teste4)&&empty($teste2)&&empty($teste1)&&empty($trabalho1)&& 
+                         Str::upper(session('estudante')[0]['grau']) != 'MESTRADO'))
+                            <b>d)</b>
+                            @else
+                                @if((empty($tfinal)&&!empty($tfrequencia) && Str::upper(session('estudante')[0]['grau']) == 'MESTRADO'))
+                                <b>Recorrência</b>
+                                @else
+                                <b>{{ Str::upper(session('estudante')[0]['grau']) == 'MESTRADO'? ($tfrequencia>9.5?$resultado:''):$resultado }}</b>
+                                @endif
+                        @endif
+                    </td>
+                     @if((empty($tfinal)&&empty($tfrequencia) && Str::upper(session('estudante')[0]['grau']) == 'MESTRADO')||(empty($teste4)&&empty($teste2)&&empty($teste1)&&empty($trabalho1)&&  Str::upper(session('estudante')[0]['grau']) != 'MESTRADO'))
+                            <td class="text-center px-4 py-3 text-gray-900 font-medium">Sem Elementos de Avaliação</td>
+                      @else
+                    <td class="text-center px-4 py-3 text-gray-900 font-medium">
+                        @php
+                        $obs='';
+                        if(Str::upper(session('estudante')[0]['grau']) == 'MESTRADO'){
+                            if($tfrequencia>9.5)
+                                $obs='T. Frequencência < 9.5';
+                           
+                        
+                        }else
+                         if(round((float)$media, 0)<10)
+                            $obs='Média menor que 10'
+                        @endphp
+                        {{$obs}}</td>
+                    @endif
+                    
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+    <div class="px-4 flex items-center justify-between">
+        <div id="pagination-info" class="text-sm text-gray-500 my-4"></div>
+        <div id="pagination-controls" class="my-4 md:my-8"></div>
+    </div>
+
+
+    <script>
+        if (document.getElementById("search-table") && typeof simpleDatatables.DataTable !== 'undefined') {
+            const dataTable = new simpleDatatables.DataTable("#search-table", {
+                searchable: true,
+                sortable: true,
+                paging: true,
+                perPage: 100,
+                perPageSelect: [20, 25, 30, 50,70, 100],
+                labels: {
+                    placeholder: "Pesquisar por...",
+                    perPage: "registros por página",
+                    noRows: "Nenhum registro encontrado",
+                    info: "Mostrando {start} a {end} de {rows} registros",
+                    infoFiltered: " - filtrado de {rows} registros no total",
+                    previous: "Anterior",
+                    next: "Próximo",
+                }
+            });
+        }
+    </script>
+
+
+@endsection
