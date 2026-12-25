@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title')
+@section('title', __('Agenda Académica'))
 
 @section('content')
     <!-- Modal de erro na listagem de dados-->
     @if (session('error'))
         <div id="errorModal" tabindex="-1" aria-hidden="true"
             class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-            '<div class="relative p-4 w-full max-w-md ">
+            <div class="relative p-4 w-full max-w-md ">
 
                 <div class="relative bg-white rounded-lg shadow-md">
                     <button type="button"
@@ -75,8 +75,8 @@
             </div>
         </div>
     @endif
-       <div class="p-4 md:p-6">
-        @if (session()->has('estudante') && $winBonus)
+       <div class="siga-inicio">
+        @if ($perfilAgenda === 'estudante' && $winBonus)
             {{-- Banner Convidar Amigo --}}
             <div id="invite-banner"
                 class="p-4 mb-4 text-cyan-800 border border-cyan-300 rounded-lg bg-cyan-50 dark:bg-gray-800 dark:text-cyan-400 dark:border-cyan-800"
@@ -112,56 +112,16 @@
             </div>
         @endif
 
-        @if ($events->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 h-screen">
-                <!-- Calendário -->
-                <div class="w-full h-full p-6">
-                    <div id="calendar-2" class="mt-5"></div>
-                </div>
-
-                <!-- Eventos -->
-                <div class="p-6 md:overflow-y-auto">
-                    <div class="flex py-3 items-center mt-5
-         space-x-4 border-b border-gray-200">
-                        <h1 class="text-3xl font-bold">{{ __('Eventos') }}</h1>
-                        <div
-                            class="flex items-center justify-center w-8 h-8 bg-sky-600 text-white text-xs font-bold rounded-full">
-                            {{ $events->count() }}
-                        </div>
-                    </div>
-
-                    <!-- Lista de eventos -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-                        @foreach ($events as $evento)
-                            <div class="relative p-6 bg-white hover:bg-gray-100 transition-shadow shadow-sm rounded-lg">
-                                <a href="#" class="text-sky-600 hover:text-sky-800 font-medium">
-                                    {{ $evento['title'] }}
-                                    <br>{{ \Carbon\Carbon::parse($evento['start'])->format('d/m/Y H:i') }}
-                                </a>
-                                <span class="absolute right-4 top-4 text-gray-400">
-                                    <i class="fas fa-clock"></i>
-                                </span>
-                                <p class="text-gray-700 mt-3">
-                                    {{ $evento['description'] }}
-                                </p>
-                            </div>
-                        @endforeach
-                    </div>
-
-                </div>
-
-            </div>
-        @endif
+        @include('agenda.calendario')
     </div>
-    </div>
-
-
     <!-- Script para exibir o modal automaticamente -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('successModal');
+            if (!modalElement) return;
 
             // Usa o Flowbite para ativar o modal
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
 
             // Adiciona classes de transição
@@ -185,8 +145,10 @@
         });
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('errorModal');
+            if (!modalElement) return;
 
             // Usa o Flowbite para ativar o modal
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
 
             // Adiciona classes de transição

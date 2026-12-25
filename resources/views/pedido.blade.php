@@ -8,7 +8,7 @@
     @if (session('success'))
         <div id="submitSuccessModal" tabindex="-1" aria-hidden="true"
             class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-            '<div class="relative p-4 w-full max-w-md ">
+            <div class="relative p-4 w-full max-w-md ">
 
                 <div class="relative bg-white rounded-lg shadow-md">
                     <button type="button"
@@ -42,7 +42,7 @@
     @if (session('error'))
         <div id="submitErrorModal" tabindex="-1" aria-hidden="true"
             class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-            '<div class="relative p-4 w-full max-w-md ">
+            <div class="relative p-4 w-full max-w-md ">
 
                 <div class="relative bg-white rounded-lg shadow-md">
                     <button type="button"
@@ -106,7 +106,8 @@
         </ul>
     </nav>
 
-    <div class="p-4">
+    <div class="siga-pedidos">
+        <h1 class="siga-titulo">{{ __('Pedidos') }}</h1>
 
         @if (is_array($pedidos) && count($pedidos) > 0)
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -168,6 +169,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('submitErrorModal');
 
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
             modal.show();
 
@@ -175,6 +177,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('submitSuccessModal');
 
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
             modal.show();
 

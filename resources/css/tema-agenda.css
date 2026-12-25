@@ -1,0 +1,194 @@
+/* A impressão conserva a paleta original. O fundo institucional é definido pelo portal. */
+@media screen {
+    html[data-tema="escuro"] .siga-portal :is(.agenda-academica, .siga-perfil, .siga-modal-sync) {
+        --agenda-aviso: #ffca89;
+        --agenda-erro: #ffafa9;
+        --agenda-linha: #527283;
+    }
+
+    /* Perfis, turmas e filtros */
+    html[data-tema="escuro"] .siga-portal .agenda-perfis {
+        background: var(--siga-base);
+        border-color: var(--siga-borda);
+    }
+    html[data-tema="escuro"] .siga-portal .agenda-perfis a { color: var(--siga-tinta); }
+    html[data-tema="escuro"] .siga-portal .agenda-perfis a:hover { background: var(--siga-suave); }
+    html[data-tema="escuro"] .siga-portal .agenda-perfis a[aria-current] {
+        color: var(--siga-base);
+        background: var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-perfis a, .agenda-ligacao, [data-painel-funcionario] *, .siga-calendario .fc-button):focus-visible {
+        outline-color: var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-grafico, .siga-calendario, .agenda-seleccao, .siga-instante,
+        .siga-escolha summary, .siga-popover-turmas, .agenda-academica [data-detalhe], .agenda-academica [data-disponibilidades]) {
+        background-color: var(--siga-superficie);
+        color: var(--siga-tinta);
+        border-color: var(--siga-borda);
+        box-shadow: var(--siga-sombra);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.siga-rotulo-turma, .siga-popover-turmas button, .agenda-filtros label,
+        .agenda-seleccao label, .agenda-medida dt, .siga-instante > div) { color: var(--siga-tinta); }
+    html[data-tema="escuro"] .siga-portal :is(.siga-popover-turmas button:hover, .siga-escolha summary:hover) {
+        background-color: var(--siga-suave);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.siga-popover-turmas button[aria-pressed="true"], .agenda-seleccao button:enabled:hover) {
+        color: var(--siga-verde);
+        background-color: var(--siga-realce);
+    }
+    html[data-tema="escuro"] .siga-portal .agenda-seleccao button {
+        color: var(--siga-verde);
+        background-color: var(--siga-suave);
+        border-color: var(--agenda-linha);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-academica > [data-ambito], .siga-popover-turmas p, .agenda-unidade,
+        .agenda-contexto, .agenda-legenda-horas p, .agenda-nota-grafico, .agenda-grafico :is(header, figcaption) > p) {
+        color: var(--siga-fraco);
+    }
+
+    /* Gráficos de resultados, valores financeiros e execução da carga horária */
+    html[data-tema="escuro"] .siga-portal :is(.agenda-grupo, .agenda-carga-cabecalho, .agenda-resultados-titulo, .agenda-nota-grafico) {
+        border-color: var(--siga-borda);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-grupo h3, .agenda-carga-cabecalho h3, .agenda-resultados-titulo,
+        .agenda-valor, .siga-instante h2) { color: var(--siga-azul); }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-percentagem, .agenda-ligacao) { color: var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-lista-grafico, .agenda-comparacao, .siga-popover-turmas [data-opcoes-turma], .siga-calendario .fc-scroller) {
+        scrollbar-color: var(--agenda-linha) transparent;
+    }
+    html[data-tema="escuro"] .siga-portal .agenda-grafico-vazio {
+        color: var(--siga-fraco);
+        background: var(--siga-suave);
+        border-color: var(--agenda-linha);
+    }
+    html[data-tema="escuro"] .siga-portal .agenda-faixa { background: var(--siga-borda); }
+    html[data-tema="escuro"] .siga-portal .agenda-eixo-zero { border-color: var(--siga-azul); }
+    html[data-tema="escuro"] .siga-portal :is(.agenda-cor-aprovadas, .agenda-cor-confirmadas) { background: var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal .agenda-cor-reprovadas { background: #ffab78; }
+    html[data-tema="escuro"] .siga-portal .agenda-cor-previstas { background: #a2c5ff; }
+    html[data-tema="escuro"] .siga-portal .agenda-cor-mistos { background: #d8b4f8; }
+    html[data-tema="escuro"] .siga-portal .agenda-anel {
+        color: var(--siga-azul);
+        background: radial-gradient(closest-side, var(--siga-superficie) 77%, transparent 79%),
+            conic-gradient(var(--siga-verde) var(--realizada, 0%), var(--siga-borda) 0);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-instante h2 svg { color: var(--siga-verde); background: var(--siga-realce); }
+    html[data-tema="escuro"] .siga-portal .siga-instante + .siga-instante h2 svg { color: #a2c5ff; background: #203e58; }
+
+    /* Calendário, lista e janela de eventos adicionais. Manter as cores próprias de cada tipo de evento. */
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc {
+        --fc-page-bg-color: var(--siga-superficie);
+        --fc-border-color: var(--siga-borda);
+        --fc-neutral-bg-color: var(--siga-suave);
+        --fc-neutral-text-color: var(--siga-fraco);
+        --fc-today-bg-color: #163d45;
+        --fc-highlight-color: #62dfcf29;
+        --fc-non-business-color: #091b2766;
+        --fc-now-indicator-color: #ff908a;
+        --fc-list-event-hover-bg-color: var(--siga-realce);
+        --fc-more-link-bg-color: var(--siga-suave);
+        --fc-more-link-text-color: var(--siga-verde);
+        --fc-button-bg-color: var(--siga-suave);
+        --fc-button-text-color: var(--siga-tinta);
+        --fc-button-border-color: var(--agenda-linha);
+        --fc-button-hover-bg-color: var(--siga-realce);
+        --fc-button-hover-border-color: var(--siga-verde);
+        --fc-button-active-bg-color: var(--siga-verde);
+        --fc-button-active-border-color: var(--siga-verde);
+        --fc-event-bg-color: #256386;
+        --fc-event-border-color: #71b9de;
+        --fc-event-text-color: #fff;
+        color: var(--siga-tinta);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc .fc-button-primary:hover { color: var(--siga-azul); }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc .fc-button-primary:not(:disabled):is(:active, .fc-button-active) {
+        color: var(--siga-base);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc .fc-button-primary:disabled {
+        color: var(--siga-fraco);
+        background: var(--siga-base);
+        border-color: var(--siga-borda);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc .fc-col-header-cell {
+        background: var(--siga-suave);
+        color: var(--siga-tinta);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc .fc-day-today.fc-col-header-cell {
+        background: var(--siga-realce);
+        color: var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc :is(.fc-daygrid-more-link, .fc-day-today .fc-daygrid-day-number) {
+        color: var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc :is(.fc-list-day-cushion, .fc-popover-header) {
+        background-color: var(--siga-suave);
+        color: var(--siga-azul);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc .fc-popover {
+        background-color: var(--siga-superficie);
+        color: var(--siga-tinta);
+        box-shadow: var(--siga-sombra);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc :is(.fc-daygrid-dot-event:hover, .fc-daygrid-more-link:hover) {
+        background: var(--siga-realce);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-calendario .fc :is(.fc-daygrid-event-dot, .fc-list-event-dot) {
+        box-shadow: 0 0 0 1px var(--siga-fraco);
+    }
+
+    /* Sincronização e mensagens de falha */
+    html[data-tema="escuro"] .siga-portal :is(.agenda-academica > [data-erro], .siga-modal-sync [role="alert"]) {
+        background: #41262d;
+        border-color: #87494f;
+        color: var(--agenda-erro);
+    }
+    html[data-tema="escuro"] .siga-portal [data-erro] [data-repetir-consulta] { background: transparent; color: var(--agenda-erro); }
+    html[data-tema="escuro"] .siga-portal [data-erro] [data-repetir-consulta]:enabled:hover { background: #643338; }
+    html[data-tema="escuro"] .siga-portal .siga-inicio .siga-google { color: var(--siga-tinta); border-color: var(--agenda-linha); }
+    html[data-tema="escuro"] .siga-portal .siga-google [data-google-indicador] { background: var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal .siga-google .siga-google-falha[data-google-indicador] { background: var(--agenda-aviso); }
+    html[data-tema="escuro"] .siga-portal .siga-google:has(.siga-google-falha:not([hidden])) { border-color: var(--agenda-aviso); }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync {
+        background: var(--siga-superficie);
+        color: var(--siga-tinta);
+        box-shadow: 0 0 0 1px var(--siga-borda), 0 20px 85px #0007;
+    }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync::backdrop { background: #020c15b8; }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync :is(.siga-sync-perfil, .siga-alternativa summary) { color: var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync :is([data-google-ajuda], .siga-google-nota) { color: var(--siga-fraco); }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync :is([data-sync-local], .siga-fechar-sync) {
+        background: var(--siga-suave);
+        color: var(--siga-tinta);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync :is([data-google-estado]:not(:empty), .siga-fechar-sync:hover) {
+        background: var(--siga-realce);
+        color: var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-modal-sync [data-revogar-link] { color: var(--agenda-erro); }
+
+    /* Fotografia e comprovativos. Não aplicar filtros às fotografias nem ao recorte. */
+    html[data-tema="escuro"] .siga-portal .siga-moldura {
+        background: var(--siga-realce);
+        color: var(--siga-verde);
+        box-shadow: inset 0 0 0 1px var(--siga-borda);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-enquadrar input { accent-color: var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal :is(.siga-bloco-perfil summary, .siga-doc-linha h3) { color: var(--siga-azul); }
+    html[data-tema="escuro"] .siga-portal :is(.siga-retrato .siga-ajuda-foto, .siga-retrato [role="status"], .siga-documentos p:not(:empty)) {
+        color: var(--siga-fraco);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.siga-doc-topo > span, .siga-doc-seleccao) {
+        background: var(--siga-suave);
+        color: var(--siga-tinta);
+    }
+    html[data-tema="escuro"] .siga-portal .siga-documentos .siga-doc-legados:not(:empty) { background: #473522; color: var(--agenda-aviso); }
+    html[data-tema="escuro"] .siga-portal .siga-pdf { background: #482e27; color: #ffb998; }
+    html[data-tema="escuro"] .siga-portal .siga-doc-linha [data-situacao] { color: var(--agenda-aviso); }
+    html[data-tema="escuro"] .siga-portal .siga-doc-linha.siga-doc-recebido [data-situacao] { color: var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal :is(.siga-doc-recebido .siga-pdf, .siga-doc-topo .siga-completo) {
+        background: var(--siga-realce);
+        color: var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.siga-retrato, .siga-documentos) .siga-erro-ficheiro:not(:empty),
+    html[data-tema="escuro"] .siga-portal .siga-doc-seleccao button { color: var(--agenda-erro); }
+}

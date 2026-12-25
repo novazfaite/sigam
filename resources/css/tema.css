@@ -1,0 +1,95 @@
+/* A escolha é local a este navegador. Só os layouts com o selector recebem data-tema. */
+.siga-tema { min-width:0; padding:.55rem 0 .7rem; margin:0; border:0; }
+.siga-tema legend { font-size:.82rem; line-height:1.4; font-weight:600; color:var(--siga-texto, #415969); padding:0; }
+.siga-utilizador .siga-tema { margin:.62rem .48rem .25rem; padding-inline:.27rem; border-bottom:1px solid var(--siga-borda); }
+.siga-utilizador .siga-pop-conteudo { max-height:calc(100dvh - 5rem); overflow-y:auto; overscroll-behavior:contain; }
+.siga-acesso .siga-tema { margin:1.4rem auto 0; max-width:24rem; padding-bottom:0; }
+.siga-acesso .siga-tema legend { margin:auto; }
+.siga-tema-opcoes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.2rem; padding:.24rem; background:#edf4f6; border-radius:.72rem; }
+.siga-tema .siga-tema-opcoes label { margin:0; padding:0; position:relative; display:block; cursor:pointer; }
+.siga-tema .siga-tema-opcoes input[type="radio"] { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.siga-tema-opcoes label > span { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.25rem; border-radius:.52rem;
+    padding:.52rem .1rem; font-size:.78rem; line-height:1.15; font-weight:600; color:#39586a; }
+.siga-tema-opcoes .siga-icone { width:1.12rem; height:1.12rem; }
+.siga-tema-opcoes label:hover span { background:#dceced; }
+.siga-tema-opcoes input:checked + span { color:#006568; background:white; box-shadow:0 1px 4px #0d394522, inset 0 0 0 1px #bcdeda; }
+.siga-tema-opcoes input:focus-visible + span { outline:2px solid #13898f; outline-offset:1px; }
+@media (forced-colors:active) { .siga-tema-opcoes input:checked + span { outline:2px solid Highlight; } }
+@media print { .siga-tema { display:none; } }
+
+@media screen {
+    html[data-tema="escuro"] :is(.siga-portal,.siga-acesso) {
+        --siga-base:#0b1c27; --siga-superficie:#142936; --siga-suave:#1c3543; --siga-realce:#12434a;
+        --siga-tinta:#e5eff7; --siga-azul:#eff8ff; --siga-texto:#c1d5e0; --siga-fraco:#a5bdca;
+        --siga-verde:#62dfcf; --siga-borda:#304958; --siga-sombra:0 3px 14px #020e1726, 0 1px 2px #020e1724;
+        color-scheme:dark;
+    }
+    html[data-tema="escuro"] .siga-tema-opcoes { background:var(--siga-base); }
+    html[data-tema="escuro"] .siga-tema-opcoes label > span { color:var(--siga-fraco); }
+    html[data-tema="escuro"] .siga-tema-opcoes label:hover span { background:var(--siga-suave); color:var(--siga-tinta); }
+    html[data-tema="escuro"] .siga-tema-opcoes input:checked + span { background:var(--siga-realce); color:var(--siga-verde); box-shadow:inset 0 0 0 1px #28767b; }
+    html[data-tema="escuro"] .siga-tema-opcoes input:focus-visible + span { outline-color:var(--siga-verde); }
+
+    /* Moldura e fundo partilhados por todas as áreas autenticadas. */
+    html[data-tema="escuro"] .siga-portal { background-color:var(--siga-base); color:var(--siga-tinta); }
+    html[data-tema="escuro"] .siga-portal::before {
+        background-image:linear-gradient(130deg,rgba(9,25,36,.96),rgba(9,29,39,.90)),var(--siga-fundo,none);
+    }
+    html[data-tema="escuro"] .siga-lateral { background:linear-gradient(165deg,#0d2a39,#081c28); border-right:1px solid var(--siga-borda); }
+    html[data-tema="escuro"] .siga-emblema { color:var(--siga-base); }
+    html[data-tema="escuro"] :is(.siga-topo,.siga-pop-conteudo,.siga-saltar) { background:var(--siga-superficie); color:var(--siga-tinta); }
+    html[data-tema="escuro"] .siga-pop-conteudo { box-shadow:0 14px 38px #0005; }
+    html[data-tema="escuro"] :is(.siga-menu:hover,.siga-pop summary:hover,.siga-pop[open] summary,.siga-pop-conteudo a:hover,.siga-pop-conteudo [aria-current]) {
+        background:var(--siga-suave); color:var(--siga-verde);
+    }
+    html[data-tema="escuro"] .siga-avatar { background:var(--siga-realce); color:var(--siga-verde); }
+    html[data-tema="escuro"] .siga-pop-conteudo form button { color:#ffa9a0; }
+    html[data-tema="escuro"] .siga-pop-conteudo form button:hover { background:#422c32; }
+    html[data-tema="escuro"] .siga-conteudo h1 { color:var(--siga-azul); }
+    html[data-tema="escuro"] .siga-portal :is(.siga-superficie,.siga-lista,.siga-vazio,.siga-resumo-financeiro,.siga-perfil > div,
+        [data-privacidade],.siga-ficha > form > .space-y-4,.overflow-x-auto:has(table),[class*="h-[60vh]"],dialog,.bg-white) {
+        background-color:var(--siga-superficie); color:var(--siga-tinta); border-color:var(--siga-borda);
+    }
+    html[data-tema="escuro"] .siga-portal :is(.bg-gray-50,.bg-gray-100,.bg-gray-200,.payment-method-card,.payment-amount-card) { background-color:var(--siga-suave); }
+    html[data-tema="escuro"] .siga-portal :is(.text-black,.text-gray-900,.text-gray-800,.text-gray-700,.payment-detail-value) { color:var(--siga-tinta); }
+    html[data-tema="escuro"] .siga-portal :is(.text-gray-600,.text-gray-500,.text-gray-400,.payment-detail-label) { color:var(--siga-fraco); }
+    html[data-tema="escuro"] .siga-portal :is(.border-gray-100,.border-gray-200,.border-gray-300,.border,.border-y,.border-b,.border-t,.siga-paginacao) { border-color:var(--siga-borda); }
+    html[data-tema="escuro"] .siga-portal :is(.text-cyan-800,.text-cyan-700,.text-cyan-600,.text-cyan-500,.siga-turma-link,.payment-amount) { color:var(--siga-verde); }
+    html[data-tema="escuro"] .siga-portal :is(.bg-cyan-50,.bg-cyan-100,#invite-banner) { background-color:var(--siga-realce); color:#baf5ee; border-color:#2c6970; }
+    html[data-tema="escuro"] .siga-portal :is(.bg-red-50,.bg-red-100) { background-color:#452b33; }
+    html[data-tema="escuro"] .siga-portal :is(.text-red-500,.text-red-600,.text-red-700,.text-red-800) { color:#ffaca4; }
+    html[data-tema="escuro"] .siga-portal :is(.siga-estado,.bg-green-50,.bg-green-100,.payment-badge-paid) { background-color:#103d38; border-color:#246358; color:#82e0bf; }
+    html[data-tema="escuro"] .siga-portal :is(.text-green-500,.text-green-600,.text-green-800) { color:#82e0bf; }
+    html[data-tema="escuro"] .siga-portal :is(.bg-amber-100,.bg-yellow-50,.bg-yellow-100,.payment-badge-pending) { background-color:#453722; color:#ffda91; }
+    html[data-tema="escuro"] .siga-portal :is(.text-yellow-600,.text-yellow-800,.text-amber-500,.text-amber-600,.text-amber-700) { color:#ffda91; }
+    html[data-tema="escuro"] #inviteModal .bg-white:has(>img) { background-color:white; }
+
+    html[data-tema="escuro"] .siga-conteudo :is(.siga-titulo,nav[aria-label="Breadcrumb" i]) { background-color:transparent; }
+
+    /* Campos e acções */
+    html[data-tema="escuro"] .siga-portal :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="hidden"]), select, textarea) {
+        background-color:var(--siga-base); color:var(--siga-tinta); border-color:#537283;
+    }
+    html[data-tema="escuro"] .siga-portal :is(input,textarea)::placeholder { color:var(--siga-fraco); }
+    html[data-tema="escuro"] .siga-portal :is(input,select,textarea):disabled { background-color:var(--siga-suave); color:var(--siga-fraco); }
+    html[data-tema="escuro"] .siga-portal :is(input,select,textarea):focus { border-color:var(--siga-verde); box-shadow:0 0 0 3px #62dfcf24; }
+    html[data-tema="escuro"] .siga-portal :is(button,a):is(.siga-primario,.bg-cyan-500,.bg-cyan-600,.bg-cyan-700,.bg-cyan-800,.bg-sky-500,.bg-sky-600),
+    html[data-tema="escuro"] .siga-conteudo .datatable-active button {
+        background:#087479; color:white; border-color:#279197;
+    }
+    html[data-tema="escuro"] .siga-portal :is(button,a):is(.siga-primario,.bg-cyan-500,.bg-cyan-600,.bg-cyan-700,.bg-cyan-800,.bg-sky-500,.bg-sky-600):enabled:hover { background:#095c63; }
+    html[data-tema="escuro"] .siga-portal :is(.siga-ver-turma,.siga-secundario,.siga-paginacao button,.siga-vazio button,.datatable-pagination-list li:not(.datatable-active) button) {
+        color:var(--siga-verde); background-color:var(--siga-suave); border-color:#426674;
+    }
+    html[data-tema="escuro"] .siga-portal :is(.siga-ver-turma,.siga-secundario,.siga-paginacao button,.siga-vazio button):hover { background:var(--siga-realce); border-color:var(--siga-verde); }
+    html[data-tema="escuro"] .siga-conteudo .overflow-x-auto:has(table) { scrollbar-color:#537283 transparent; }
+
+    /* As tabelas do FullCalendar têm a sua própria paleta. */
+    html[data-tema="escuro"] .siga-conteudo table:where(:not(.fc table)) thead :is(tr,th) {
+        background-color:var(--siga-suave); color:var(--siga-texto); border-color:var(--siga-borda);
+    }
+    html[data-tema="escuro"] .siga-conteudo table:where(:not(.fc table)) tbody :is(td,th) { color:var(--siga-tinta); border-color:var(--siga-borda); }
+    html[data-tema="escuro"] .siga-conteudo table:where(:not(.fc table)) tbody tr:nth-child(odd) { background-color:var(--siga-superficie); }
+    html[data-tema="escuro"] .siga-conteudo table:where(:not(.fc table)) tbody tr:nth-child(even) { background-color:#162e3c; }
+    html[data-tema="escuro"] .siga-conteudo table:where(:not(.fc table)) tbody tr:hover { background-color:#1c3b49; }
+}

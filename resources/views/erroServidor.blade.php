@@ -1,3 +1,9 @@
+@php
+    // A pré-inscrição também utiliza esta rota de erro e conserva a apresentação anterior.
+    $origem = basename((string) parse_url(url()->previous(), PHP_URL_PATH));
+    $erroCandidatura = !session()->has('user') || in_array($origem, ['preinscricao', 'pre_inscricao', 'preinscricao_submit'], true);
+@endphp
+@if ($erroCandidatura)
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -36,3 +42,6 @@
 </body>
 
 </html>
+@else
+    @include('auth.erro')
+@endif

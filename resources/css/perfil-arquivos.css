@@ -1,0 +1,52 @@
+/* Ficha e entregas pessoais */
+.siga-perfil-topo,.siga-doc-topo,.siga-doc-identidade,.siga-doc-seleccao,.siga-enquadrar > div,.siga-doc-linha form { display:flex; align-items:center; gap:.75rem; }
+.siga-perfil-topo,.siga-doc-topo,.siga-doc-seleccao { justify-content:space-between; flex-wrap:wrap; }
+.siga-ficha-equipa { max-width:67rem; margin:auto; }
+.siga-ficha-equipa .siga-perfil { grid-template-columns:minmax(17rem, .9fr) minmax(0,1.35fr); }
+.siga-perfil-topo .agenda-perfis a[aria-current] { background:#007579; }
+.siga-perfil .siga-retrato { text-align:center; }
+.siga-perfil .siga-entrar-titular { display:inline-flex; justify-content:center; align-items:center; gap:.5rem; margin-top:.85rem; }
+.siga-documentos:has(.siga-entrar-titular) { padding-bottom:1.2rem; }
+.siga-moldura { margin:0 auto .85rem; width:8rem; aspect-ratio:3/4; overflow:hidden; display:grid; place-items:center; color:#007579; background:#e1f2f1; border-radius:.85rem; box-shadow:inset 0 0 0 1px #c5e3e0; }
+.siga-moldura span { font-size:2.8rem; font-weight:650; }
+.siga-moldura :is(img,canvas) { display:block; width:100%; height:100%; object-fit:cover; min-height:0; }
+.siga-retrato:has([data-prever]:not([hidden])) .siga-moldura { width:min(14rem,100%); }
+.siga-perfil .siga-retrato h2 { font-size:1.12rem; font-weight:650; overflow-wrap:anywhere; }
+.siga-retrato .siga-papel,.siga-email-perfil { color:var(--siga-fraco); font-size:.88rem; text-align:center; margin:.2rem 0 .8rem; overflow-wrap:anywhere; }
+.siga-retrato .siga-ajuda-foto,.siga-retrato [role=status],.siga-documentos p:not(:empty),.siga-doc-linha [data-situacao] { margin-top:.5rem; color:#516878; font-size:.845rem; line-height:1.45; }
+.siga-retrato .siga-erro-ficheiro,.siga-documentos p.siga-erro-ficheiro:not(:empty) { color:#ac3d28; }
+.siga-enquadrar { max-width:24rem; margin:auto; }
+.siga-enquadrar label { display:grid; grid-template-columns:5rem minmax(0,1fr); text-align:left; font-size:.85rem; margin:.75rem 0; }
+.siga-enquadrar input { width:100%; accent-color:#007579; }
+.siga-enquadrar > div { flex-wrap:wrap; justify-content:center; }
+.siga-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.siga-email-perfil { margin-top:.9rem; }
+.siga-perfil > div:first-child > .mt-6 > .flex { flex-wrap:wrap; align-items:baseline; gap:.12rem .5rem; }
+.siga-perfil > div:first-child > .mt-6 > .flex span { margin:0; }
+.siga-perfil .siga-documentos h2 { display:flex; gap:.58rem; align-items:center; color:var(--siga-azul); font-weight:650; font-size:1.1rem; }
+.siga-doc-topo svg { color:var(--siga-verde); }
+.siga-doc-topo > span { font-size:.82rem; font-weight:600; background:#edf3f8; color:#345870; padding:.28rem .72rem; border-radius:1rem; }
+.siga-documentos .siga-doc-legados { padding:.7rem .85rem; background:#fff6e3; border-radius:.5rem; }
+.siga-doc-linha { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; padding:1.1rem 0; gap:.6rem; border-top:1px solid var(--siga-borda); }
+.siga-doc-linha:first-child { margin-top:1rem; }
+.siga-doc-linha h3 { font-weight:600; font-size:.92rem; overflow-wrap:anywhere; }
+.siga-pdf { display:grid; place-items:center; flex:none; width:2.55rem; height:2.9rem; font-size:.68rem; font-weight:700; border-radius:.58rem; color:#964b31; background:#fff0e9; }
+.siga-doc-linha [data-situacao] { color:#98531a; font-weight:500; font-size:.8rem; }
+.siga-doc-linha.siga-doc-recebido [data-situacao] { color:#047362; }
+.siga-doc-recebido .siga-pdf,.siga-doc-topo .siga-completo { background:var(--siga-suave); color:#006b5b; }
+.siga-doc-linha form { flex-wrap:wrap; justify-content:end; }
+.siga-doc-linha [role=status]:empty,.siga-retrato [role=status]:empty { display:none; }
+.siga-doc-linha [role=status],.siga-doc-seleccao { grid-column:1/-1; }
+.siga-doc-seleccao { font-size:.84rem; background:#f1f6fa; padding:.65rem; border-radius:.5rem; }
+.siga-doc-seleccao button { color:#a53c31; font-weight:600; }
+.siga-bloco-perfil { padding-block:1rem; border-top:1px solid var(--siga-borda); }
+.siga-bloco-perfil summary { font-weight:650; color:#164453; cursor:pointer; }
+.siga-bloco-perfil .flex { flex-wrap:wrap; gap:.4rem; }
+.siga-perfil .siga-bloco-perfil select { width:100%; }
+@media(max-width:900px) {
+    .siga-conteudo .siga-perfil { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:650px),(min-width:901px) and (max-width:1250px) {
+    .siga-doc-linha { grid-template-columns:minmax(0,1fr); }
+    .siga-doc-linha form { justify-content:start; }
+}

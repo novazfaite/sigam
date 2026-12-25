@@ -38,7 +38,7 @@
         </ul>
     </nav>
 
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="siga-titulo p-6 bg-white dark:bg-gray-900">
         <h1 class="text-base md:text-2xl font-medium text-gray-900 dark:text-white">
             {{ __('Nota exame') }}
         </h1>

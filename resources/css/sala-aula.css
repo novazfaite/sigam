@@ -1,0 +1,77 @@
+/* Uma sala por sessão lectiva. O tema vem do Portal. */
+.siga-inicio .agenda-academica > dialog.sala-aula {
+    --sala-fundo:var(--siga-superficie,#fff);
+    --sala-painel:var(--siga-base,#f5f9fb);
+    --sala-mensagem:var(--siga-realce,#dcf5f0);
+    position:fixed; inset:0; margin:auto; padding:0;
+    width:min(69rem,95vw); height:min(46rem,91dvh); max-width:100%; max-height:100dvh;
+    color:var(--siga-tinta); background:var(--sala-fundo); border:1px solid var(--siga-borda);
+    border-radius:1.15rem; box-shadow:0 20px 90px #00132259;
+    font-size:.92rem; overflow-wrap:anywhere;
+}
+.sala-aula[open] { display:flex; flex-direction:column; }
+.sala-aula::backdrop { background:#0718259e; backdrop-filter:blur(4px); }
+.sala-topo,.sala-linha,.sala-cabeca h3,.sala-recursos h3,.sala-aviso,.sala-botao {
+    display:flex; gap:.58rem; align-items:center;
+}
+.sala-topo { padding:1.2rem 1.45rem; align-items:flex-start; justify-content:space-between; border-bottom:1px solid var(--siga-borda); }
+.sala-topo .sala-linha { font-size:.83rem; color:var(--siga-verde); flex-wrap:wrap; }
+.sala-topo h2 { margin:.28rem 0 .1rem; font-weight:700; color:var(--siga-azul); font-size:1.32rem; line-height:1.32; }
+.sala-topo p,.sala-recursos p,.sala-conversa [data-sala-historico],.sala-cabeca p { font-size:.86rem; color:var(--siga-texto); }
+.sala-topo button { flex:none; background:var(--sala-painel); border-radius:.6rem; width:2.4rem; height:2.4rem; }
+.sala-topo button:hover { background:var(--siga-suave); }
+.sala-numero,[data-sala-estado] { font-size:.76rem; font-weight:650; border-radius:1.5rem; padding:.18rem .65rem; color:var(--siga-verde); background:var(--sala-mensagem); }
+.sala-aula h3 { font-size:1rem; font-weight:700; color:var(--siga-azul); }
+.sala-aula h3 svg { color:var(--siga-verde); }
+.sala-aviso { padding:.7rem 1.2rem; border-bottom:1px solid var(--siga-borda); font-size:.86rem; color:var(--agenda-erro,#9b3027); justify-content:space-between; }
+.sala-aviso button,[data-sala-geral] { color:var(--siga-verde); font-size:.82rem; font-weight:600; text-decoration:underline; text-underline-offset:.2em; }
+.sala-movel { display:none; }
+.sala-corpo { display:grid; grid-template-columns:minmax(18rem,36%) minmax(0,1fr); flex:1; min-height:0; }
+.sala-recursos,[data-sala-mensagens] { overflow:auto; overscroll-behavior:contain; padding:1.35rem; }
+.sala-recursos { border-right:1px solid var(--siga-borda); }
+.sala-recursos nav { display:grid; gap:.4rem; margin:.9rem 0 1.1rem; padding-bottom:1.25rem; border-bottom:1px solid var(--siga-borda); }
+.sala-recursos nav button,.sala-recursos [data-sala-materiais] button {
+    display:block; width:100%; font-size:.88rem; border-radius:.6rem; padding:.7rem .8rem; border:1px solid var(--siga-borda);
+    color:var(--siga-tinta); text-align:left; font-weight:600;
+}
+.sala-recursos nav button[aria-pressed="true"] { color:var(--siga-verde); background:var(--sala-mensagem); border-color:var(--siga-verde); }
+.sala-recursos nav button:hover,.sala-recursos [data-sala-materiais] button:hover { border-color:var(--siga-verde); }
+.sala-recursos details,[data-sala-contexto],.sala-recursos nav p,[data-sala-materiais] > * { margin-top:.62rem; }
+.sala-recursos summary { font-weight:600; font-size:.88rem; color:var(--siga-verde); cursor:pointer; }
+.sala-recursos form { display:grid; margin-top:.8rem; gap:.7rem; padding:.78rem; border-radius:.65rem; background:var(--sala-painel); }
+.sala-recursos label { font-size:.83rem; font-weight:600; }
+.sala-recursos :is(input,textarea) { display:block; margin-top:.25rem; font-weight:400; width:100%; }
+.sala-recursos input[type=file] { font-size:.78rem; color:var(--siga-texto); }
+.sala-recursos input::file-selector-button { background:var(--siga-suave); color:var(--siga-verde); font-weight:600; margin:0 .32rem 0 0; padding:.55rem; border-radius:.45rem; cursor:pointer; }
+.sala-conversa { display:flex; flex-direction:column; min-height:0; }
+.sala-cabeca { padding:1rem 1.35rem; border-bottom:1px solid var(--siga-borda); max-height:35%; overflow:auto; }
+.sala-cabeca p:not(:empty) { margin:.35rem 0; white-space:pre-wrap; }
+[data-sala-mensagens] { flex:1; background:var(--sala-painel); }
+[data-sala-mensagens]:focus-visible { outline-offset:-3px; }
+[data-sala-mensagens] > p { margin:2rem 0; text-align:center; color:var(--siga-fraco); font-size:.9rem; }
+[data-sala-mensagens] article { width:fit-content; max-width:87%; margin-bottom:.7rem; padding:.6rem .95rem; border:1px solid var(--siga-borda); border-radius:.2rem .9rem .9rem; background:var(--sala-fundo); }
+[data-sala-mensagens] article.sala-propria { margin-left:auto; border-radius:.9rem .2rem .9rem .9rem; background:var(--sala-mensagem); }
+[data-sala-mensagens] strong { font-size:.79rem; color:var(--siga-verde); }
+[data-sala-mensagens] article p { white-space:pre-wrap; margin:.2rem 0; }
+.sala-aula small { display:block; font-size:.73rem; color:var(--siga-texto); font-weight:400; }
+.sala-conversa form,.sala-conversa [data-sala-historico] { display:flex; padding:1rem 1.25rem; gap:.8rem; border-top:1px solid var(--siga-borda); align-items:center; }
+.sala-conversa textarea { flex:1; min-width:0; max-height:8rem; resize:vertical; }
+.sala-botao { width:fit-content; max-width:100%; padding:.6rem .85rem; font-size:.86rem; line-height:1.35; font-weight:650; color:var(--siga-base,white); background:var(--siga-verde); border-radius:.55rem; }
+.sala-botao:enabled:hover { filter:brightness(.91); }
+.sala-retorno:not(:empty) { color:var(--siga-texto); font-size:.79rem; padding:0 1.3rem .35rem; text-align:right; }
+@media(max-width:760px) {
+    .siga-inicio .agenda-academica > dialog.sala-aula { width:100%; height:100dvh; border:0; border-radius:0; }
+    .sala-topo { padding:.85rem 1rem; }
+    .sala-topo h2 { font-size:1.08rem; }
+    .sala-movel { display:flex; border-bottom:1px solid var(--siga-borda); }
+    .sala-movel button { flex:1; padding:.7rem .1rem; font-size:.84rem; font-weight:600; border-bottom:3px solid transparent; }
+    .sala-movel button[aria-pressed="true"] { color:var(--siga-verde); border-color:var(--siga-verde); }
+    .sala-corpo { grid-template-columns:100%; grid-template-rows:minmax(0,1fr); }
+    .sala-aula[data-aba="conversa"] .sala-recursos,.sala-aula[data-aba="recursos"] .sala-conversa { display:none; }
+    .sala-recursos,.sala-cabeca,[data-sala-mensagens],.sala-conversa form { padding:.9rem; }
+    .sala-conversa form { padding-bottom:max(.9rem,env(safe-area-inset-bottom)); }
+    .sala-botao svg { display:none; }
+}
+@media(max-height:510px) {
+    .sala-corpo { min-height:20rem; }
+}

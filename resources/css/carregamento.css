@@ -1,0 +1,18 @@
+.siga-carregamento {
+    position:fixed; z-index:10000; inset:auto auto max(1.25rem,env(safe-area-inset-bottom)) 50%;
+    transform:translateX(-50%); display:flex; align-items:center; gap:.7rem;
+    width:max-content; max-width:calc(100vw - 2rem); padding:.72rem 1.05rem; margin:0;
+    font-size:.92rem; line-height:1.45; font-weight:600; pointer-events:none;
+    color:#f4fbff; background:#103846; border:1px solid #356273; border-radius:1.6rem;
+    box-shadow:0 5px 22px #00141e35;
+}
+.siga-carregamento[hidden] { display:none; }
+.siga-carregamento::before {
+    content:""; flex:none; width:1.05rem; height:1.05rem; border-radius:50%;
+    border:2px solid #81c4c966; border-top-color:#70ffee; border-right-color:#70ffee;
+    animation:siga-rodar .8s linear infinite;
+}
+html[data-tema="escuro"] .siga-carregamento { background:#164654; border-color:#40978f; }
+@keyframes siga-rodar { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .siga-carregamento::before { animation:none; } }
+@media print { .siga-carregamento { display:none; } }

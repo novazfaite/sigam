@@ -39,10 +39,18 @@ return [
                 'client_secret' => env('GOOGLE_CLIENT_SECRET'),
                 'redirect' => env('GOOGLE_REDIRECT_URI'),
 ],
- 'notas_api' => [
+    'agenda' => [
+        'url' => env('AGENDA_API_URL', env('NOTAS_API_URL', rtrim((string) env('APP_URL'), '/') . '/api')),
+        'token' => env('AGENDA_API_TOKEN'),
+        'token_eventos_portal' => env('AGENDA_EVENTOS_PORTAL_TOKEN'),
+        'origem_eventos_portal' => env('AGENDA_EVENTOS_PORTAL_ORIGEM'),
+        'publicar_eventos' => env('AGENDA_PUBLICAR_EVENTOS', false),
+        'fuso' => env('AGENDA_FUSO', 'Africa/Maputo'),
+    ],
+    'notas_api' => [
         'url' => env(
             'NOTAS_API_URL',
-            rtrim(env('APP_URL'), '/') . '/api'
+            rtrim((string) env('APP_URL'), '/') . '/api'
         ),
         'token' => env('NOTAS_API_TOKEN'),
     ],

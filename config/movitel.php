@@ -9,7 +9,8 @@ return [
     'options' => [ // Opções para SoapClient
         'trace' => 1, // Habilita tracing para debug
         'exceptions' => true, // Lança exceções em caso de falhas SOAP
-        'cache_wsdl' => WSDL_CACHE_NONE, // WSDL_CACHE_NONE em desenvolvimento Ou WSDL_CACHE_BOTH em produção
+        // Os comandos Artisan também carregam a configuração quando o PHP de consola não tem SOAP.
+        'cache_wsdl' => defined('WSDL_CACHE_NONE') ? WSDL_CACHE_NONE : 0,
         'connection_timeout' => 65, // Ajustar conforme necessidade (PushMessage espera 60s)
         // 'stream_context' => stream_context_create([
         //     'ssl' => [

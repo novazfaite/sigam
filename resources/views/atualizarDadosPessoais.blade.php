@@ -105,14 +105,15 @@
         </div>
     @endif
     <!-- Formulário em telas (Mobile e Desktop) -->
-    <div class="px-4 container mx-auto max-w-screen-lg">
+    <div class="siga-ficha">
+        <h1 class="siga-titulo">{{ __('Dados pessoais') }}</h1>
 
         <form action="{{ route('atualizar_dados_pessoais_submit') }}" method="post">
             @csrf
             <!-- Dados Gerais -->
             <div class="space-y-4 py-4">
                 <div>
-                    <h1 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Dados Gerais</h1>
+                    <h2 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Dados Gerais</h2>
                 </div>
 
                 <!-- Nome do Pai -->
@@ -256,7 +257,7 @@
             <!-- Endereço Actual -->
             <div class="space-y-4 py-4">
                 <div>
-                    <h1 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Endereço Actual</h1>
+                    <h2 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Endereço Actual</h2>
                 </div>
 
                 <div class="flex flex-col md:flex-row items-start justify-between gap-4">
@@ -382,7 +383,7 @@
             <!-- Caso de Emergência -->
             <div class="space-y-4 py-4">
                 <div>
-                    <h1 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Caso de Emergência</h1>
+                    <h2 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Caso de Emergência</h2>
                 </div>
 
                 <div class="flex flex-col md:flex-row items-start justify-between gap-4">
@@ -467,7 +468,7 @@
             <!-- Informação Ocupacional -->
             <div class="space-y-4 py-4">
                 <div>
-                    <h1 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Informação Ocupacional</h1>
+                    <h2 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Informação Ocupacional</h2>
                 </div>
 
 
@@ -533,7 +534,7 @@
             <!-- Informação Adicional -->
             <div class="space-y-4 py-4">
                 <div>
-                    <h1 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Informação Adicional</h1>
+                    <h2 class="text-gray-900 text-lg md:text-xl  mb-4 font-medium">Informação Adicional</h2>
                 </div>
 
 

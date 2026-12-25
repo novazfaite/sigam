@@ -1,17 +1,15 @@
 @extends('layouts.app')
 @php
     use App\Classes\Tools;
-    $numRow = 1;
-    $val = '';
 @endphp
-@section('title', ' - Disciplina a licionar')
+@section('title', ' - Disciplinas a leccionar')
 
 @section('content')
     <!-- Modal de erro acesso negado-->
     @if (session('error'))
         <div id="errorModal" tabindex="-1" aria-hidden="true"
             class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-            '<div class="relative p-4 w-full max-w-md ">
+            <div class="relative p-4 w-full max-w-md ">
 
                 <div class="relative bg-white rounded-lg shadow-md">
                     <button type="button"
@@ -70,115 +68,95 @@
                         d="m9 5 7 7-7 7" />
                 </svg>
                 <span
-                    class="ms-1 text-sm md:text-base font-medium text-gray-500 md:ms-2 dark:text-gray-400">{{ __('Disciplina a lecionar') }}</span>
+                    class="ms-1 text-sm md:text-base font-medium text-gray-500 md:ms-2 dark:text-gray-400">{{ __('Disciplinas a leccionar') }}</span>
             </li>
         </ul>
     </nav>
 
-    <div class="p-6 bg-white dark:bg-gray-900">
-        <h1 class="text-xl md:text-2xl font-medium text-gray-900 ">{{ __('Disciplina a lecionar') }}</h1>
+    <div class="siga-lista-cabecalho">
+        <div>
+            <h1>{{ __('Disciplinas a leccionar') }}</h1>
+            <p>{{ __('Seleccione uma turma para consultar a pauta e registar notas.') }}</p>
+        </div>
+        <span class="siga-estado">{{ __('Atribuições activas') }} <strong>{{ count($disciplinas ?? []) }}</strong></span>
     </div>
-
-    @if (is_array($disciplinas) && count($disciplinas) > 0)
-        <!-- Tabela -->
-        <div class="overflow-x-auto bg-white p-4 border-y border-gray-200 dark:bg-gray-900 dark:border-gray-700">
-            <table id="search-table" class="w-full">
+    @if (!empty($disciplinas))
+        <section class="siga-lista" data-lista-docente aria-label="{{ __('Disciplinas e turmas activas') }}">
+            <div class="siga-barra-lista">
+                <label class="siga-busca">
+                    @include('partials.icone', ['icone'=>'pesquisa'])
+                    <span class="sr-only">{{ __('Pesquisar disciplinas ou turmas') }}</span>
+                    <input type="search" data-pesquisar placeholder="{{ __('Pesquisar disciplina ou turma') }}">
+                </label>
+                <label>{{ __('Ano académico') }}
+                    <select data-ano>
+                        <option value="">{{ __('Todos') }}</option>
+                        @foreach (collect($disciplinas)->pluck('aacdemico')->filter()->unique()->sortDesc() as $ano)
+                            <option value="{{ $ano }}">{{ $ano }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label>{{ __('Por página') }}
+                    <select data-quantidade>
+                        @foreach ([20, 25, 30, 50, 100] as $q)
+                            <option>{{ $q }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+            <table id="search-table" class="siga-disciplinas">
                 <thead>
-                    <tr class="text-gray-900 border-b text-sm md:text-base  text-nowrap">
-                        <th scope="col" class="uppercase font-medium px-4 py-2">N/O</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-left">{{ __('Disciplina') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('Frequência') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('Turma') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('Edição') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('A.Acadêmico') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('Módulo/Semestre') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('Período') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2 text-center">{{ __('Estado') }}</th>
+                    <tr>
+                        @foreach (['disciplina'=>'Disciplina','turma'=>'Turma','ano'=>'Ano académico','semestre'=>'Módulo / semestre','periodo'=>'Período'] as $campo => $titulo)
+                            <th scope="col"><button type="button" data-coluna="{{ $campo }}">{{ __($titulo) }}</button></th>
+                        @endforeach
+                        <th scope="col"><span class="sr-only">{{ __('Acesso à turma') }}</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm md:text-base">
-                    @php
-                        $numRow = 1;
-                    @endphp
+                <tbody>
                     @foreach ($disciplinas as $disciplina)
-                        <tr class="even:bg-gray-50 odd:bg-white hover:bg-slate-100">
-
-                            <td class="px-4 py-3 text-gray-700">{{ str_pad($numRow, 2, '0', STR_PAD_LEFT) }}</td>
-                            <th scope="row" class="px-4 py-3 font-medium text-gray-900 text-nowrap text-left">
-                                {{ $disciplina['Disciplina'] }}
-                            </th>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap text-center">{{ $disciplina['Frequencia'] }}</td>
-
-                            @if ($disciplina['Activo'] === 'Activo')
-                                @php
-                                    $disc_id_encrypted = Tools::aesEncriptar($disciplina['dis_id']);
-                                    $turma_encrypted = Tools::aesEncriptar($disciplina['Turma']);
-                                    $anoac_encrypted = Tools::aesEncriptar($disciplina['aacdemico']);
-                                    $edicao_encrypted = Tools::aesEncriptar($disciplina['edicao']);
-                                    $frequencia_encrypted = Tools::aesEncriptar($disciplina['Frequencia']);
-                                    $periodo_encrypted = Tools::aesEncriptar($disciplina['Periodo']);
-                                    $dli_id_encrypted = Tools::aesEncriptar($disciplina['dli_id']);
-                                    $link =config('constants.URL_BASE_Home')."professor/turma_professor/$disc_id_encrypted/$turma_encrypted/$anoac_encrypted/$edicao_encrypted/$frequencia_encrypted/$periodo_encrypted/$dli_id_encrypted";
-                                @endphp
-                                <td class="px-4 py-3 text-gray-700 text-nowrap text-center"><a class="px-3 py-1.5 bg-cyan-500 rounded-lg text-white text-sm shadow-sm hover:bg-cyan-600"
-                                        href="{{ $link }}">{{ $disciplina['Turma'] }}</a></td>
-                            @else
-                                <td class="px-4 py-3 text-gray-700 text-nowrap text-center">{{ $disciplina['Turma'] }}</td>
-                            @endif
-
-                            <td class="px-4 py-3 text-gray-700 text-nowrap text-center">{{ $disciplina['edicao'] }}</td>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap text-center">{{ $disciplina['aacdemico'] }}</td>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap text-center">{{ $disciplina['Semestre'] }}</td>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap text-center">{{ $disciplina['Periodo'] }}</td>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap text-center">
-                                <span
-                                    class="text-xs font-medium me-2 px-2.5 py-0.5 rounded-full {{ $disciplina['Activo'] === 'Activo' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                    {{ $disciplina['Activo'] }}
-                                </span>
-                            </td>
-                        </tr>
                         @php
-                            $numRow++;
+                            $partes = array_map(static fn($k) => Tools::aesEncriptar($disciplina[$k]),
+                                ['dis_id','Turma','aacdemico','edicao','Frequencia','Periodo','dli_id']);
+                            $link = rtrim(config('constants.URL_BASE_Home'), '/').'/professor/turma_professor/'.implode('/', $partes);
                         @endphp
+                        <tr data-ano="{{ $disciplina['aacdemico'] }}" data-disciplina="{{ $disciplina['Disciplina'] }}"
+                            data-turma="{{ $disciplina['Turma'] }}" data-periodo="{{ $disciplina['Periodo'] }}"
+                            data-semestre="{{ $disciplina['Semestre'] }}">
+                            <th scope="row">{{ $disciplina['Disciplina'] }}</th>
+                            <td data-legenda="{{ __('Turma') }}"><a class="siga-turma-link" href="{{ $link }}">{{ $disciplina['Turma'] }}</a></td>
+                            <td data-legenda="{{ __('Ano académico') }}">{{ $disciplina['aacdemico'] }}<small>{{ __('Edição') }} {{ $disciplina['edicao'] }}</small></td>
+                            <td data-legenda="{{ __('Módulo / semestre') }}">{{ $disciplina['Semestre'] }}<small>{{ $disciplina['Frequencia'] }}</small></td>
+                            <td data-legenda="{{ __('Período') }}">{{ $disciplina['Periodo'] }}</td>
+                            <td><a class="siga-ver-turma" href="{{ $link }}" aria-label="{{ __('Abrir turma') }} {{ $disciplina['Turma'] }} · {{ $disciplina['Disciplina'] }}">
+                                {{ __('Abrir') }} @include('partials.icone', ['icone'=>'avancar'])
+                            </a></td>
+                        </tr>
                     @endforeach
                 </tbody>
             </table>
-        </div>
-    @else
-        <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
-            <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-                <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+            <div data-sem-linhas class="siga-vazio" hidden>
+                <p>{{ __('Nenhuma disciplina corresponde à pesquisa.') }}</p>
+                <button type="button" data-repor>{{ __('Limpar filtros') }}</button>
             </div>
+            <div class="siga-paginacao">
+                <span data-resumo-lista role="status"></span>
+                <button type="button" data-anterior disabled>{{ __('Anterior') }}</button>
+                <button type="button" data-seguinte disabled>{{ __('Seguinte') }}</button>
+            </div>
+        </section>
+    @else
+        <div class="siga-vazio">
+            @include('partials.icone', ['icone'=>'livro'])
+            <p>{{ __('Não tem turmas activas atribuídas de momento.') }}</p>
         </div>
     @endif
-
-    <script>
-        if (document.getElementById("search-table") && typeof simpleDatatables.DataTable !== 'undefined') {
-            const dataTable = new simpleDatatables.DataTable("#search-table", {
-                searchable: true,
-                sortable: true,
-                paging: true,
-                perPage: 20,
-                perPageSelect: [20, 25, 30, 50],
-                labels: {
-                    placeholder: "Pesquisar por...",
-                    perPage: "registros por página",
-                    noRows: "Nenhum registro encontrado",
-                    info: "Mostrando {start} a {end} de {rows} registros",
-                    infoFiltered: " - filtrado de {rows} registros no total",
-                    previous: "Anterior",
-                    next: "Próximo",
-                }
+    @if (session('error'))
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const erro = document.getElementById('errorModal');
+                if (erro && window.Modal) new Modal(erro).show();
             });
-        }
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const modalElement = document.getElementById('errorModal');
-
-            const modal = new Modal(modalElement);
-            modal.show();
-
-        });
-    </script>
+        </script>
+    @endif
 @endsection

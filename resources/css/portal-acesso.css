@@ -1,0 +1,201 @@
+/* Apenas os ecrãs públicos do portal e os formulários de acesso à conta. */
+.siga-acesso {
+    --acesso-tinta: #0c3747;
+    --acesso-teal: #007f83;
+    --acesso-texto: #47616c;
+    --acesso-linha: #d7e1e7;
+    --acesso-erro: #a32b24;
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    padding: clamp(1rem, 5vh, 3rem) 1rem;
+    color: var(--acesso-tinta);
+    background-color: #0c3747;
+    background-image: linear-gradient(140deg, rgba(7, 39, 53, .70), rgba(8, 46, 56, .50)), var(--siga-fundo, none);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    font: 400 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+    color-scheme: light;
+}
+.siga-acesso, .siga-acesso * { box-sizing: border-box; }
+.siga-acesso [hidden] { display: none !important; }
+.siga-acesso .acesso-painel {
+    width: min(100%, 28.5rem);
+    min-width: 0;
+    margin: auto;
+    padding: clamp(1.35rem, 5vw, 2.4rem);
+    background: #fff;
+    border-radius: 1.25rem;
+    box-shadow: 0 20px 64px rgba(2, 24, 36, .25), 0 2px 6px rgba(2, 24, 36, .1);
+    overflow-wrap: anywhere;
+}
+.siga-acesso .acesso-marca {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--acesso-linha);
+}
+.siga-acesso .acesso-marca img { width: 3.1rem; height: 3.1rem; object-fit: contain; }
+.siga-acesso .acesso-marca strong { display: block; font-size: 1.35rem; line-height: 1.2; letter-spacing: .025em; }
+.siga-acesso .acesso-marca span { display: block; font-size: .875rem; color: var(--acesso-texto); }
+.siga-acesso h1 { color: var(--acesso-tinta); margin: 0; font-size: clamp(1.5rem, 5.2vw, 1.85rem); line-height: 1.22; font-weight: 700; letter-spacing: -.025em; }
+.siga-acesso .acesso-descricao { margin: .55rem 0 0; font-size: .95rem; color: var(--acesso-texto); }
+.siga-acesso .acesso-descricao strong { color: var(--acesso-tinta); }
+.siga-acesso form { margin-top: 1.55rem; }
+.siga-acesso .acesso-campo + .acesso-campo { margin-top: 1rem; }
+.siga-acesso label { display: block; font-size: .925rem; font-weight: 600; margin-bottom: .4rem; }
+.siga-acesso .acesso-entrada {
+    display: flex;
+    align-items: stretch;
+    background-color: #fff;
+    border: 1px solid #92aab5;
+    border-radius: .625rem;
+}
+.siga-acesso .acesso-entrada:focus-within {
+    border-color: var(--acesso-teal);
+    box-shadow: 0 0 0 3px #c5eaeb;
+}
+.siga-acesso .acesso-entrada:has([aria-invalid="true"]) { border-color: var(--acesso-erro); }
+.siga-acesso .acesso-entrada input,
+.siga-acesso .acesso-entrada input:focus {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 2.9rem;
+    border: 0;
+    margin: 0;
+    border-radius: inherit;
+    padding: .65rem .9rem;
+    font: inherit;
+    color: var(--acesso-tinta);
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+.siga-acesso .acesso-entrada input::placeholder { color: #607581; opacity: 1; }
+.siga-acesso .acesso-entrada input::-ms-reveal { display: none; }
+.siga-acesso .acesso-ver {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    color: var(--acesso-texto);
+    background: transparent;
+    cursor: pointer;
+    border: 0;
+    border-radius: .5rem;
+}
+.siga-acesso .acesso-ver:hover { color: var(--acesso-tinta); background: #f3f6f9; }
+.siga-acesso .acesso-entrada input[type="password"] + .acesso-ver .acesso-risco { display: none; }
+.siga-acesso .acesso-erro { margin: .35rem 0 0; color: var(--acesso-erro); font-size: .875rem; }
+.siga-acesso .acesso-erro:empty { margin: 0; }
+.siga-acesso .acesso-alerta {
+    margin: 1.25rem 0 0;
+    padding: .8rem 1rem;
+    color: var(--acesso-erro);
+    background: #fff3f1;
+    border-inline-start: 3px solid var(--acesso-erro);
+    border-radius: .4rem;
+    font-size: .925rem;
+}
+.siga-acesso a { font-weight: 600; color: #006c71; text-underline-offset: .18em; }
+.siga-acesso :is(a, button):focus-visible { outline: 3px solid #0b677b; outline-offset: 3px; }
+.siga-acesso .acesso-ver:focus-visible { outline-offset: -3px; }
+.siga-acesso .acesso-recuperar,
+.siga-acesso .acesso-voltar {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 2.75rem;
+    font-size: .9rem;
+    text-decoration: underline;
+    text-decoration-color: #94c9cb;
+}
+.siga-acesso .acesso-recuperar { margin-inline-start: auto; }
+.siga-acesso .acesso-voltar { text-align: center; margin: .65rem auto -.55rem; }
+.siga-acesso :is(.acesso-recuperar, .acesso-voltar):hover { color: var(--acesso-tinta); text-decoration-color: currentColor; }
+.siga-acesso .acesso-acao, .siga-acesso .acesso-google {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: .7rem;
+    width: 100%;
+    min-height: 3rem;
+    padding: .65rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    border-radius: .625rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+}
+.siga-acesso .acesso-acao { margin-top: 1.45rem; background: var(--acesso-teal); color: #fff; }
+.siga-acesso .acesso-recuperar + .acesso-acao { margin-top: .55rem; }
+.siga-acesso .acesso-acao:hover { background: #006469; }
+.siga-acesso .acesso-acao:disabled { cursor: wait; background: #406974; }
+.siga-acesso .acesso-acao[aria-busy="true"]::before {
+    content: "";
+    width: 1.05rem;
+    height: 1.05rem;
+    border-radius: 50%;
+    border: .15rem solid #ffffff66;
+    border-top-color: currentColor;
+    animation: siga-acesso-rodar .85s linear infinite;
+}
+@keyframes siga-acesso-rodar { to { transform: rotate(360deg); } }
+.siga-acesso .acesso-google { background: #fff; color: var(--acesso-tinta); border-color: #b7c8d1; }
+.siga-acesso .acesso-google:hover { background: #f3f6f9; border-color: #809ba7; }
+.siga-acesso .acesso-ou { display: flex; align-items: center; gap: 1rem; margin: 1rem 0; font-size: .875rem; color: var(--acesso-texto); }
+.siga-acesso .acesso-ou::before, .siga-acesso .acesso-ou::after { content: ""; height: 1px; background: var(--acesso-linha); flex: 1; }
+.siga-acesso .acesso-estado {
+    display: inline-grid;
+    place-items: center;
+    background: #e1f5f0;
+    color: #006d63;
+    border-radius: 100%;
+    padding: .65rem;
+    margin-bottom: 1rem;
+}
+.siga-acesso .acesso-estado:has(.acesso-codigo) { border-radius: .55rem; padding: .4rem .7rem; background: #fff3f1; color: var(--acesso-erro); }
+.siga-acesso .acesso-dados { margin: 1.3rem 0 0; background: #f3f6f9; border-radius: .65rem; padding: .3rem 1rem; }
+.siga-acesso .acesso-dados div { padding: .65rem 0; }
+.siga-acesso .acesso-dados div + div { border-top: 1px solid var(--acesso-linha); }
+.siga-acesso .acesso-dados dt { font-size: .85rem; color: var(--acesso-texto); }
+.siga-acesso .acesso-dados dd { font-weight: 600; margin: 0; }
+@media (max-width: 440px), (max-height: 700px) {
+    .siga-acesso { padding: .85rem; }
+    .siga-acesso .acesso-painel { padding: 1.35rem; border-radius: 1rem; }
+    .siga-acesso .acesso-marca { padding-bottom: .95rem; margin-bottom: 1rem; }
+    .siga-acesso .acesso-marca img { width: 2.65rem; height: 2.65rem; }
+    .siga-acesso form { margin-top: 1rem; }
+    .siga-acesso .acesso-ou { margin: .75rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .siga-acesso .acesso-acao[aria-busy="true"]::before { animation: none; }
+}
+@media (forced-colors: active) {
+    .siga-acesso .acesso-entrada:focus-within { outline: 2px solid Highlight; }
+    .siga-acesso .acesso-acao { border-color: ButtonText; }
+}
+
+.siga-validacao { text-align:left; overflow-wrap:anywhere; }
+.siga-estado-cartao { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin:1rem 0; padding:.85rem 1rem; border-radius:.7rem; font-variant-numeric:tabular-nums; }
+.siga-estado-cartao strong { font-size:1.05rem; font-weight:650; }
+.siga-estado-cartao span { font-size:.88rem; }
+.siga-estado-cartao.valido { background:#ddf5eb; color:#096244; }
+.siga-estado-cartao.expirado { background:#fff0d7; color:#824406; }
+.siga-estado-cartao.revogado { background:#ffeae6; color:#a12c2a; }
+.siga-entidade-cartao { font-size:.79rem; text-transform:uppercase; letter-spacing:.045em; color:#526876; font-weight:600; }
+.siga-titular-cartao { display:flex; align-items:center; margin:1rem 0; gap:1rem; }
+.siga-titular-cartao img { flex:none; border-radius:.58rem; object-fit:contain; width:clamp(4.7rem,22vw,6rem); height:auto; max-height:9rem; background:#edf2f4; }
+.siga-titular-cartao h2 { font-weight:650; font-size:1.1rem; line-height:1.3; }
+.siga-titular-cartao p { font-size:.875rem; margin-top:.32rem; color:#435f6e; }
+
+.siga-acesso .siga-validacao .acesso-dados { margin:.85rem 0 0; }
+.siga-acesso .siga-validacao .acesso-dados div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.1rem .65rem; padding:.48rem 0; }
+.siga-acesso .siga-validacao .acesso-dados dd { font-size:.92rem; max-width:100%; }
+.siga-contactos-cartao { color:#435f6e; font-size:.78rem; margin-top:.85rem; white-space:normal; overflow-wrap:anywhere; }

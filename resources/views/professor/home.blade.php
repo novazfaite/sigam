@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title')
+@section('title', __('Agenda Académica'))
 
 @section('content')
     <!-- Modal de erro na listagem de dados-->
     @if (session('error'))
         <div id="errorModal" tabindex="-1" aria-hidden="true"
             class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-            '<div class="relative p-4 w-full max-w-md ">
+            <div class="relative p-4 w-full max-w-md ">
 
                 <div class="relative bg-white rounded-lg shadow-md">
                     <button type="button"
@@ -75,115 +75,17 @@
             </div>
         </div>
     @endif
-    <div class="container mx-auto sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 min-h-screen">
-            <!-- Calendário -->
-            <div class="w-full h-full bg-white p-6">
-                <div id="calendar-1" class="mt-5"></div>
-            </div>
-
-            <!-- Eventos -->
-            <div class="bg-white p-6 md:overflow-y-auto">
-                <div class="flex items-center space-x-4 border-b border-gray-200 pb-4">
-                    <h1 class="text-xl md:text-3xl font-bold text-gray-900">{{ __('Eventos') }}</h1>
-                    <div
-                        class="flex items-center justify-center w-8 h-8 bg-sky-600 hover:bg-sky-700 transition-colors text-white text-xs font-bold rounded-full">
-                        {{ is_array($data) ? count($data):'0' }}
-                    </div>
-                </div>
-
-                <!-- Lista de eventos -->
-                <div class="mt-6 space-y-6">
-                    @if (is_array($data) && !empty($data))
-                    @foreach ($data as $evento)
-                        @php
-                            $hoje = now();
-                            $inicio = \Carbon\Carbon::parse($evento['inicio']);
-                            $termino = \Carbon\Carbon::parse($evento['termino']);
-
-                            if ($termino->isPast()) {
-                                $status = 'Finalizado';
-                                $statusClass = 'bg-gray-100 text-gray-800';
-                            } elseif ($inicio->isFuture()) {
-                                $status = 'Agendado';
-                                $statusClass = 'bg-blue-100 text-blue-800';
-                            } else {
-                                $status = 'Em andamento';
-                                $statusClass = 'bg-green-100 text-green-800';
-                            }
-
-                            $muduloOuSemestre;
-                            if ($evento['nivel'] === 'Licenciatura') {
-                                $muduloOuSemestre = 'Semestre';
-                               
-                            } else {
-                                $muduloOuSemestre = 'Módulo';
-                            }
-                            
-                        @endphp
-
-                        <div class="bg-gray-50 rounded-lg p-6 hover:bg-gray-100 transition-colors">
-                            <div class="flex justify-between items-start">
-                                <h2 class="text-base md:text-lg font-semibold text-gray-900">{{ $evento['descricao'] }}</h2>
-                                <span class="px-3 py-1 rounded-full text-xs md:text-sm font-medium text-nowrap {{ $statusClass }}">
-                                    {{ $status }}
-                                </span>
-                            </div>
-
-                            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-600">
-                                <div class="space-y-2">
-                                    @if ($evento['nivel'] === '' ? '' : 'hidden')
-                                        <p class="flex items-center space-x-2 text-sm md:text-base">
-                                            <span class="font-medium text-gray-700">Nível:</span>
-                                            <span>{{ trim($evento['nivel']) }}</span>
-                                        </p>
-                                    @endif
-                                    <p class="flex items-center space-x-2 text-sm md:text-base">
-                                        <span class="font-medium text-gray-700">Início:</span>
-                                        <span>{{ $inicio->format('d/m/Y H:i') }}</span>
-                                    </p>
-                                    <p class="flex items-center space-x-2 text-sm md:text-base">
-                                        <span class="font-medium text-gray-700">Término:</span>
-                                        <span>{{ $termino->format('d/m/Y H:i') }}</span>
-                                    </p>
-
-                                    <p class="flex items-center space-x-2 text-sm md:text-base">
-                                        <span class="font-medium text-gray-700">Frequência:</span>
-                                        <span>{{ trim($evento['frequencia']) }}</span>
-                                    </p>
-                                    @if ($evento['nivel'] === '' ? '' : 'hidden')
-                                        <p class="flex items-center space-x-2 text-sm md:text-base">
-                                            <span class="font-medium text-gray-700">{{$muduloOuSemestre}}:</span>
-                                            <span>{{ trim($evento['semestre']) }}</span>
-                                        </p>
-                                    @endif
-                                    @if ($evento['disciplina'])
-                                        <p class="flex items-start space-x-2 text-sm md:text-base">
-                                            <span class="font-medium text-gray-700">Disciplina:</span>
-                                            <span>{{ trim($evento['disciplina']) }}</span>
-                                        </p>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
-                    @endif
-                </div>
-            </div>
-        </div>
+    <div class="siga-inicio">
+        @include('agenda.calendario')
     </div>
-    </div>
-
-    <script>
-        window.events = @json($events);
-    </script>
-
     <!-- Script para exibir o modal automaticamente -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('successModal');
+            if (!modalElement) return;
 
             // Usa o Flowbite para ativar o modal
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
 
             // Adiciona classes de transição
@@ -207,8 +109,10 @@
         });
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('errorModal');
+            if (!modalElement) return;
 
             // Usa o Flowbite para ativar o modal
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
 
             // Adiciona classes de transição

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use app\Classes\PDF;
 use App\Classes\Tools;
+use App\Support\SessaoPortal;
 use App\Models\Inscricao;
 use App\Models\Pe;
 use Exception;
@@ -1971,7 +1972,8 @@ public function combos(Request $request)
             $result = $response->json();
             
             session(['estudante' => $result['data']]);
-            return redirect()->back()->with('success', [
+            $destino = SessaoPortal::regressarAoPerfil($request->session()) ?? redirect()->back();
+            return $destino->with('success', [
                 'title' => 'Requerimento submetido com sucesso!',
                 'message' => 'Parabens! Dados actualizados com sucesso',
 

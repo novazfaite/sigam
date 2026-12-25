@@ -1,0 +1,30 @@
+@php
+    $tracos = [
+        'menu' => 'M3 6h18M3 12h18M3 18h18',
+        'fechar' => 'm6 6 12 12M18 6 6 18',
+        'anuncio' => 'M4 9h5l11-5v16L9 15H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2ZM9 9v6m-5 0 2 6h3l-1-6m14-5v4',
+        'historico' => 'M3 5v5h5M3.4 10a9 9 0 1 1 .6 6M12 7v5l3 2',
+        'agenda' => 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18M7 14h2m3 0h1m3 0h1M7 17h2m3 0h1',
+        'livro' => 'M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14',
+        'turma' => 'M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM3 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M17 5a3 3 0 0 1 0 6m1 3a5 5 0 0 1 4 5',
+        'pauta' => 'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h2m3 0 1 1 2-3',
+        'exame' => 'm3 10 9-5 9 5-9 5-9-5Zm4 3v4q5 4 10 0v-4m4-3v7',
+        'bolsa' => 'M19 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8h-2m2 4h-4a2 2 0 0 0 0 4h4',
+        'pagamento' => 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM2 10h20M6 15h3',
+        'pedido' => 'M6 3h8l5 5v13H5V3h1Zm8 0v6h5m-7 3v6m-3-3h6',
+        'mensagem' => 'M4 4h16a1 1 0 0 1 1 1v12H9l-6 4V5a1 1 0 0 1 1-1Zm3 5h10M7 13h6',
+        'externo' => 'M13 4h7v7m0-7L9 15m0-10H4v15h15v-5',
+        'perfil' => 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0',
+        'claro' => 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41',
+        'escuro' => 'M20.8 13.1A9 9 0 1 1 10.9 3.2a7 7 0 0 0 9.9 9.9Z',
+        'sistema' => 'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM12 17v4m-4 0h8',
+        'idioma' => 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18m-9-9q-8 9 0 18 8-9 0-18Z',
+        'seta' => 'm6 9 6 6 6-6',
+        'avancar' => 'M4 12h16m-6-6 6 6-6 6',
+        'relogio' => 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l3 2',
+        'grafico' => 'M4 20V4m0 16h17M9 16v-4m5 4V6m5 10V9',
+        'pesquisa' => 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+        'sair' => 'M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5',
+    ];
+@endphp
+<svg class="siga-icone" width="20" height="20" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $tracos[$icone] }}"/></svg>

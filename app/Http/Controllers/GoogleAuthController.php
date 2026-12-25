@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use app\Classes\PDF;
 use App\Classes\Tools;
+use App\Support\SessaoPortal;
 use App\Models\Inscricao;
 use App\Models\Pe;
 use Exception;
@@ -55,37 +56,13 @@ class GoogleAuthController extends Controller
                         return redirect()->back()->with('error', $dataUser['message']);
                     } else {
     
-                        if ($request->session()->has('user')) {
-                            $request->session()->flush();
-                            $request->session()->regenerateToken();
-                        }
-                        session(['user' => $dataUser['data']['usuario'][0], 'edition' => $edition['message'],]);
-                                   $forceupdate = session('user')['forceupdate'];
-                        if (!empty($dataUser['data']['estudante'])) {
-                            session(['estudante' => $dataUser['data']['estudante'], 'edition' => $edition['message'],]);
-                                  if ($forceupdate == true) {
+                        SessaoPortal::iniciar($request->session(), $dataUser['data'], $edition['message']);
+                        if (session()->has('estudante') && session('user.forceupdate')) {
                             return Redirect::route('atualizar_dados_pessoais')->with('atualizar_campos', true);
                         }
-                        }
-                        if (!empty($dataUser['data']['professor'])) {
-                            session(['professor' => $dataUser['data'][
-                                
-                                
-                                
-                                
-                                
-                                
-                                
-                                
-                                
-                                
-                                
-                                
-                                'professor'], 'edition' => $edition['message'],]);
-                        }
                     }
-    
-                    return redirect()->intended('home');
+
+                    return SessaoPortal::regressarAoPerfil($request->session()) ?? redirect()->intended('home');
                 }
     
                 return redirect()->back()->with('error', [

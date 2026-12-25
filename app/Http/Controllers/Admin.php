@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Classes\Tools;
+use App\Support\PerfilAgenda;
+use App\Support\SessaoPortal;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
@@ -50,62 +52,70 @@ class Admin extends Controller
             throw $th->getMessage();
         }
     }
-    public function home()
+    public function home(Request $request)
     {
         if (!Tools::checksession()) {
             return redirect()->intended('login');
         }
 
         $locale = App::getLocale();
+        $perfilAgenda = PerfilAgenda::actual($request);
+        $perfisAgenda = PerfilAgenda::disponiveis($request->session());
         $events = Event::all()->map(function ($event) {
             return [
+                'id' => 'portal-'.$event->getKey(),
+                'allDay' => (bool) $event->allDay,
                 'title' => $event->title,
                 'description' => $event->description,
-                'start' => Carbon::parse($event->start)->toIso8601String(),
-                'end' => Carbon::parse($event->end)->toIso8601String()
+                'start' => Carbon::parse($event->start, config('services.agenda.fuso'))->toIso8601String(),
+                'end' => empty($event->end) ? null : Carbon::parse($event->end, config('services.agenda.fuso'))->toIso8601String()
             ];
         });
         
         $winBonus = false;
         $bonus = 0;
-        $responseBonus = Http::get(config('constants.URL_BASE') . 'get_edicaoprecadastro');
-        if ($responseBonus->successful()) {
-            $dataBonus = $responseBonus->json('message.0');
+        try {
+            $responseBonus = Http::connectTimeout(3)->timeout(6)->get(config('constants.URL_BASE') . 'get_edicaoprecadastro');
+            $dataBonus = $responseBonus->successful() ? $responseBonus->json('message.0') : null;
             if (is_array($dataBonus) && isset($dataBonus['Bonus'], $dataBonus['Fim'])) {
                 $bonus = $dataBonus['Bonus'];
                 if (!now()->greaterThan(Carbon::parse($dataBonus['Fim'])) && $bonus > 0) {
                     $winBonus = true;
                 }
             }
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            $winBonus = false;
         }
-        
-        $data = [];
-        if (!empty(session('user')['ProfessorStamp'])) {
-            $response = Http::post(config('constants.URL_BASE') . 'teacher_alert',
-['ProfessorStamp'=>session('user')['ProfessorStamp']]);
 
-            if ($response->successful()) {
-                $successData = $response->json();
-                $data = $successData['message'];
-            } else {
-                // dd(0, $response->json());
+        if ($perfilAgenda === 'professor') {
+            $data = [];
+            $professor = session('user.ProfessorStamp');
+            if (!empty($professor)) {
+                try {
+                    $resposta = Http::connectTimeout(3)->timeout(6)->post(config('constants.URL_BASE') . 'teacher_alert',
+                        ['ProfessorStamp' => $professor]);
+                    $data = $resposta->successful() ? $resposta->json('message', []) : [];
+                } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                    $data = [];
+                }
+                if (is_array($data)) {
+                    $events = $events->concat(array_map(function ($event) {
+                        return [
+                            'title' => 'Lançamento de notas · '.$event['descricao'],
+                            'tipo' => 'Autorização',
+                            'origem' => 'alerta_docente',
+                            'start' => Carbon::parse($event['inicio'], config('services.agenda.fuso'))->toIso8601String(),
+                            'end' => empty($event['termino']) ? null : Carbon::parse($event['termino'], config('services.agenda.fuso'))->toIso8601String(),
+                            'description' => implode(' · ', array_filter([$event['nivel'] ?? '', $event['frequencia'] ?? '', $event['semestre'] ?? ''])),
+                            'disciplina' => $event['disciplina'] ?? null,
+                        ];
+                    }, $data));
+                }
+
             }
-
-            if (session()->has('professor') ) {
-                if (is_array($data) && !empty($data))
-                $events = array_map(function ($event) {
-                    return [
-                        'title' => $event['descricao'],
-                        'start' => $event['inicio'],
-                        'end' => $event['termino'],
-                        'description' => $event['nivel'],
-                    ];
-                }, $data);
-
-                return view('professor.home', compact('locale', 'data', 'events'));
-            }
+            return view('professor.home', compact('locale', 'data', 'events', 'perfilAgenda', 'perfisAgenda'));
         }
-        return view('home', compact('events', 'locale','bonus','winBonus'));
+        return view('home', compact('events', 'locale', 'bonus', 'winBonus', 'perfilAgenda', 'perfisAgenda'));
     }
     public function download($file, $caminho = 'pdfs')
     {
@@ -168,18 +178,7 @@ class Admin extends Controller
                     return redirect()->back()->with('error', 'Credenciais inválidas!');
                 } else {
 
-                    if ($request->session()->has('user')) {
-                        $request->session()->flush();
-                        $request->session()->regenerateToken();
-                    }
-                    
-                    session(['user' => $dataUser['data']['usuario'][0], 'edition' => $edition['message'],]);
-                    if (!empty($dataUser['data']['estudante'])) {
-                        session(['estudante' => $dataUser['data']['estudante'], 'edition' => $edition['message'],]);
-                    }
-                    if (!empty($dataUser['data']['professor'])) {
-                        session(['professor' => $dataUser['data']['professor'], 'edition' => $edition['message'],]);
-                    }
+                    SessaoPortal::iniciar($request->session(), $dataUser['data'], $edition['message'], representacao: true);
                 }
 
                 return redirect()->intended('home');

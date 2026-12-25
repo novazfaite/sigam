@@ -1,0 +1,111 @@
+/* A imagem de fundo continua a ser a da instituição. A impressão conserva as cores originais. */
+@media screen {
+    html[data-tema="escuro"] .siga-acesso {
+        --acesso-tinta: var(--siga-tinta);
+        --acesso-texto: var(--siga-fraco);
+        --acesso-teal: var(--siga-verde);
+        --acesso-linha: var(--siga-borda);
+        --acesso-erro: #ffb6ad;
+        --acesso-borda-campo: #648696;
+        color-scheme: dark;
+        color: var(--acesso-tinta);
+        background-color: var(--siga-base);
+        background-image: linear-gradient(140deg, rgb(5 20 31 / 86%), rgb(7 32 44 / 70%)), var(--siga-fundo, none);
+    }
+
+    html[data-tema="escuro"] .siga-acesso :is(.acesso-painel, dialog, [role="dialog"], [role="alertdialog"]) {
+        color: var(--acesso-tinta);
+        background-color: var(--siga-superficie);
+        border-color: var(--acesso-linha);
+        box-shadow: inset 0 0 0 1px var(--acesso-linha), var(--siga-sombra);
+    }
+    html[data-tema="escuro"] .siga-acesso dialog::backdrop { background: rgb(1 10 17 / 72%); }
+    html[data-tema="escuro"] .siga-acesso :is(h1, h2, .acesso-marca strong) { color: var(--siga-azul); }
+    html[data-tema="escuro"] .siga-acesso a {
+        color: var(--acesso-teal);
+        text-decoration-color: currentColor;
+    }
+    html[data-tema="escuro"] .siga-acesso :is(a, button):focus-visible { outline-color: var(--acesso-teal); }
+
+    /* Nos ecrãs de acesso a moldura inclui o botão de revelar a senha. */
+    html[data-tema="escuro"] .siga-acesso .acesso-entrada,
+    html[data-tema="escuro"] .siga-acesso.siga-autonomo :is(input:not([type="hidden"]), textarea, select) {
+        color: var(--acesso-tinta);
+        background-color: var(--siga-base);
+        border-color: var(--acesso-borda-campo);
+    }
+    html[data-tema="escuro"] .siga-acesso :is(input, textarea)::placeholder { color: var(--acesso-texto); }
+    html[data-tema="escuro"] .siga-acesso input:-webkit-autofill {
+        -webkit-text-fill-color: var(--acesso-tinta);
+        caret-color: var(--acesso-tinta);
+        box-shadow: 0 0 0 100vmax var(--siga-base) inset;
+    }
+    html[data-tema="escuro"] .siga-acesso .acesso-entrada:focus-within {
+        border-color: var(--acesso-teal);
+        box-shadow: 0 0 0 3px rgb(98 223 207 / 20%);
+    }
+    html[data-tema="escuro"] .siga-acesso.siga-autonomo :is(input, textarea, select):focus {
+        border-color: var(--acesso-teal);
+        outline-color: var(--acesso-teal);
+    }
+    html[data-tema="escuro"] .siga-acesso .acesso-entrada:has([aria-invalid="true"]),
+    html[data-tema="escuro"] .siga-acesso.siga-autonomo :is(input, textarea, select)[aria-invalid="true"] {
+        border-color: var(--acesso-erro);
+    }
+    html[data-tema="escuro"] .siga-acesso.siga-autonomo input[readonly] {
+        background-color: var(--siga-suave);
+        color: var(--acesso-texto);
+    }
+    html[data-tema="escuro"] .siga-acesso .acesso-ver:hover,
+    html[data-tema="escuro"] .siga-acesso input[type="file"]::file-selector-button {
+        background: var(--siga-suave);
+        color: var(--acesso-tinta);
+    }
+
+    html[data-tema="escuro"] .siga-acesso .acesso-acao {
+        background: var(--acesso-teal);
+        color: var(--siga-base);
+    }
+    html[data-tema="escuro"] .siga-acesso .acesso-acao:hover { background: #87ecdf; }
+    html[data-tema="escuro"] .siga-acesso .acesso-acao:disabled,
+    html[data-tema="escuro"] .siga-acesso.siga-autonomo .acesso-acao:disabled:not([aria-busy="true"]) {
+        background: var(--siga-borda);
+        color: var(--acesso-tinta);
+    }
+    html[data-tema="escuro"] .siga-acesso :is(.acesso-google, .autonomo-zona button) {
+        background: var(--siga-suave);
+        border-color: var(--acesso-borda-campo);
+        color: var(--acesso-tinta);
+    }
+    html[data-tema="escuro"] .siga-acesso :is(.acesso-google, .autonomo-zona button):hover,
+    html[data-tema="escuro"] .siga-acesso .dz-drag-hover .autonomo-zona,
+    html[data-tema="escuro"] .siga-acesso input[type="file"]::file-selector-button:hover {
+        background: var(--siga-realce);
+        border-color: var(--acesso-teal);
+    }
+
+    html[data-tema="escuro"] .siga-acesso :is(.acesso-dados, .autonomo-pagamento, .autonomo-zona, .siga-titular-cartao img) {
+        background: var(--siga-suave);
+    }
+    html[data-tema="escuro"] .siga-acesso .autonomo-zona { border-color: var(--acesso-borda-campo); }
+    html[data-tema="escuro"] .siga-acesso .autonomo-informacao {
+        color: var(--acesso-tinta);
+        background: var(--siga-realce);
+        border-inline-start-color: var(--acesso-teal);
+    }
+    html[data-tema="escuro"] .siga-acesso :is(.siga-entidade-cartao, .siga-titular-cartao p, .siga-contactos-cartao) {
+        color: var(--acesso-texto);
+    }
+    html[data-tema="escuro"] .siga-acesso :is(.acesso-estado, .autonomo-contagem, .siga-estado-cartao.valido) {
+        background: var(--siga-realce);
+        color: var(--acesso-teal);
+    }
+    html[data-tema="escuro"] .siga-acesso .siga-estado-cartao.expirado {
+        background: #473519;
+        color: #ffda98;
+    }
+    html[data-tema="escuro"] .siga-acesso :is(.acesso-alerta, .acesso-estado:has(.acesso-codigo), .siga-estado-cartao.revogado) {
+        background: #48272c;
+        color: var(--acesso-erro);
+    }
+}

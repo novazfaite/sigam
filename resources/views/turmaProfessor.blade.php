@@ -39,20 +39,13 @@
 
 
     <div
-        class="flex flex-col md:flex-row justify-between items-center my-4 px-4 w-full space-y-4 md:space-y-0 md:space-x-4">
+        class="siga-titulo flex flex-col md:flex-row justify-between items-center my-4 px-4 w-full space-y-4 md:space-y-0 md:space-x-4">
         <h1 class="text-start w-full md:w-auto  text-xl md:text-2xl font-medium text-gray-900">{{ __('Nota Frequência') }}
         </h1>
         <a href="{{ route('disciplina_a_licionar') }}"
             class="flex items-center justify-center w-full md:w-auto bg-cyan-500 hover:bg-cyan-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
-            Disciplina vs Curso
+            Voltar às disciplinas
         </a>
-    </div>
-
-    <!-- Tabela -->
-    <div
-        class="flex flex-col md:flex-row justify-between items-center mb-4 px-4 w-full space-y-4 md:space-y-0 md:space-x-4">
-        <div class="flex flex-col items-center md:flex-row space-y-4 md:space-y-0 md:space-x-4 w-full md:w-auto">
-        </div>
     </div>
 
     <div class="overflow-x-auto bg-white p-4 border-y border-gray-200 ">
@@ -129,7 +122,7 @@
     </div>
 
     <script>
-        if (document.getElementById("search-table") && typeof simpleDatatables.DataTable !== 'undefined') {
+        if (document.getElementById("search-table") && typeof window.simpleDatatables?.DataTable !== 'undefined') {
             const dataTable = new simpleDatatables.DataTable("#search-table", {
                 searchable: true,
                 sortable: true,

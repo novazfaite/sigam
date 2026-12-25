@@ -15,10 +15,20 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MovitelCallbackController;
 
 Route::middleware([SetLocale::class])->group(function () {
+    Route::get('/agenda/historico', [\App\Http\Controllers\SalaAulaController::class, 'historico'])->name('agenda.historico');
+    Route::get('/agenda/anuncios', [\App\Http\Controllers\AgendaAcademica::class, 'anuncios'])->name('agenda.anuncios');
+    Route::get('/agenda/consulta', [\App\Http\Controllers\AgendaAcademica::class, 'consulta'])->name('agenda.consulta');
+    Route::get('/agenda/disponibilidade', [\App\Http\Controllers\AgendaAcademica::class, 'paginaDisponibilidade'])->name('agenda.disponibilidade.pagina');
+    Route::get('/agenda/trocas', [\App\Http\Controllers\AgendaAcademica::class, 'trocas'])->name('agenda.trocas');
+    Route::post('/agenda/trocas', [\App\Http\Controllers\AgendaAcademica::class, 'trocas'])->name('agenda.trocas.gravar');
+    Route::post('/agenda/disponibilidade', [\App\Http\Controllers\AgendaAcademica::class, 'disponibilidade'])->name('agenda.disponibilidade');
+    Route::post('/agenda/privacidade', [\App\Http\Controllers\AgendaAcademica::class, 'privacidade'])->name('agenda.privacidade');
     Route::post('/welcome', [Main::class, 'pre_inscricao_welcome_submit'])->name('welcome.submit');
     Route::get('/', [Main::class, 'login'])->name('login');
     Route::get('/login', [Main::class, 'login'])->name('login');
     Route::get('/home', [Admin::class, 'home'])->name('home');
+    Route::get('/verify/{codigoCartao}', \App\Http\Controllers\VerificarCartaoController::class)
+        ->where('codigoCartao', '(?i:SIGA-C[EP]).*')->name('cartoes.verificar');
     Route::get('/verify/{peurl}', [Admin::class, 'verify'])->name('verify');
     Route::get('/convite/{email}', [Main::class, 'convite'])->name('convite');
     Route::get('/downloads/{file}/{caminho?}', [Admin::class, 'download'])->name('download');
@@ -119,6 +129,7 @@ Route::prefix('professor')->group(function () {
 });
 
     Route::get('/perfil', [Main::class, 'perfil'])->name('perfil');
+    Route::post('/perfil/iniciar-sessao', [Main::class, 'iniciarSessaoPerfil'])->name('perfil.entrar');
     Route::post('/turmaxx', [Admin::class, 'turmaxx'])->name('turmaxx');
     Route::post('/fundos_bolsa', [Admin::class, 'fundos_bolsa_submit'])->name('fundos_bolsa_submit');
     Route::post('/adicionar_fundos_bolsa_submit', [Admin::class, 'adicionar_fundos_bolsa_submit'])->name('adicionar_fundos_bolsa_submit');
@@ -153,3 +164,34 @@ Route::post('/movitel/callback', [MovitelCallbackController::class, 'handleCallb
     dd($request->all()); 
 });*/
 
+
+Route::prefix('agenda/sala')->name('agenda.sala.')->controller(\App\Http\Controllers\SalaAulaController::class)->group(function () {
+    Route::get('/', 'consultar')->name('consultar');
+    Route::post('mensagem', 'mensagem')->name('mensagem');
+    Route::post('tarefa', 'tarefa')->name('tarefa');
+    Route::post('material', 'material')->name('material');
+    Route::get('descarregar', 'descarregar')->name('descarregar');
+});
+
+Route::prefix('agenda/calendario')->name('agenda.calendario.')->controller(\App\Http\Controllers\CalendarioAgendaController::class)->group(function () {
+    Route::get('subscricao', 'estado')->name('estado');
+    Route::post('subscricao', 'criar')->name('criar');
+    Route::post('subscricao/revogar', 'revogar')->name('revogar');
+    Route::get('descarregar.ics', 'descarregar')->name('descarregar');
+    Route::get('{token}.ics', 'feed')->where('token', '[a-f0-9]{64}')->withoutMiddleware('web')->name('feed');
+});
+
+Route::prefix('agenda/google')->name('agenda.google.')->controller(\App\Http\Controllers\GoogleAgendaController::class)->group(function () {
+    Route::get('estado', 'estado')->name('estado');
+    Route::post('ligar', 'ligar')->name('ligar');
+    Route::get('callback', 'callback')->name('callback');
+    Route::get('eventos', 'eventos')->name('eventos');
+    Route::post('sincronizar', 'sincronizar')->name('sincronizar');
+    Route::post('desligar', 'desligar')->name('desligar');
+});
+
+Route::prefix('perfil/arquivos')->name('perfil.arquivos.')->controller(\App\Http\Controllers\PerfilArquivosController::class)->group(function () {
+    Route::get('estado', 'estado')->name('estado');
+    Route::get('foto', 'foto')->name('foto');
+    Route::post('guardar', 'guardar')->name('guardar');
+});

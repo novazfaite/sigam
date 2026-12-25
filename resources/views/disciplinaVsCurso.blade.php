@@ -7,7 +7,7 @@
     @if (session('error'))
         <div id="errorModal" tabindex="-1" aria-hidden="true"
             class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-            '<div class="relative p-4 w-full max-w-md ">
+            <div class="relative p-4 w-full max-w-md ">
 
                 <div class="relative bg-white rounded-lg shadow-md">
                     <button type="button"
@@ -71,7 +71,7 @@
         </ul>
     </nav>
 
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="siga-titulo p-6 bg-white dark:bg-gray-900">
         <h1 class="text-xl md:text-2xl font-medium text-gray-900 ">{{ __('Disciplina vs Curso') }}</h1>
     </div>
 
@@ -124,7 +124,7 @@
     @endif
 
     <script>
-        if (document.getElementById("search-table") && typeof simpleDatatables.DataTable !== 'undefined') {
+        if (document.getElementById("search-table") && typeof window.simpleDatatables?.DataTable !== 'undefined') {
             const dataTable = new simpleDatatables.DataTable("#search-table", {
                 searchable: true,
                 sortable: true,
@@ -147,6 +147,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const modalElement = document.getElementById('errorModal');
 
+            if (!modalElement || !window.Modal) return;
             const modal = new Modal(modalElement);
             modal.show();
 

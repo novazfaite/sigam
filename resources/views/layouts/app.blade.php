@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
+    @include('partials.tema-inicial')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('constants.ABREVIATURA') }} @yield('title')</title>
      @if (config('constants.ABREVIATURA') == 'SIGAM')
@@ -14,14 +15,13 @@
 @endif
     <link href="https://cdn.jsdelivr.net/npm/flowbite@2.5.1/dist/flowbite.min.css" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js'></script>
     <link rel='stylesheet'
         href='https://cdn-uicons.flaticon.com/2.5.1/uicons-solid-rounded/css/uicons-solid-rounded.css'>
     <link rel='stylesheet'
         href='https://cdn-uicons.flaticon.com/2.5.1/uicons-solid-straight/css/uicons-solid-straight.css'>
     <link rel='stylesheet'
         href='https://cdn-uicons.flaticon.com/2.5.1/uicons-solid-rounded/css/uicons-solid-rounded.css'>
-    <lfink rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
         integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/2.6.0/uicons-bold-rounded/css/uicons-bold-rounded.css'>
@@ -31,306 +31,116 @@
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3"></script>
   
 
+    @include('partials.fundo-instituicao')
 </head>
 
 
- <body>
-
-    <!-- Preloader -->
-    <div id="preloader" class="fixed inset-0 bg-gray-100 flex items-center justify-center z-50">
-        <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-sky-500"></div>
-    </div>
-
-
-    <div class="h-full ">
-
-        <!-- Barra de Navegação -->
-        <nav
-            class="bg-white border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700 px-4 py-2.5 fixed left-0 top-0 right-0 z-50">
-            <div class="flex items-center justify-between">
-
-                <!-- Botão de Alternar Navegação Lateral -->
-                <div class="flex items-center">
-                    <button data-drawer-target="navegacao-lateral" data-drawer-toggle="navegacao-lateral"
-                        aria-controls="navegacao-lateral"
-                        class="p-2 mr-2 text-gray-600 rounded-lg md:hidden hover:text-gray-900 hover:bg-gray-100 focus:ring-2 focus:ring-gray-100">
-                        <svg class="w-6 h-6 text-gray-800 dark:text-white" xmlns="http://www.w3.org/2000/svg"
-                            fill="none" viewBox="0 0 24 24">
-                            <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
-                                d="M5 7h14M5 12h14M5 17h10" />
-                        </svg>
-                        <span class="sr-only">{{ __('Alternar barra de navegação') }}</span>
-                    </button>
-                    <a href="#" class="flex items-center">
-                        <img src=" @if(config('constants.ABREVIATURA') == 'SIGAM')
-                            {{ asset('img/logo.png') }}
-                        @elseif(config('constants.ABREVIATURA') == 'SIGATEC')
-                            {{ asset('img/logo_inatec.png') }} 
-                            @elseif(config('constants.ABREVIATURA') == 'SIGAU') 
-                            {{ asset('img/logo_umbeluzy.png') }}
-                            @endif "
-                            alt="Logo da instituição" class="h-8 w-8">
-
-                            {{-- @if (config('constants.ABREVIATURA') == 'SIGAM')
-                            <img src="img/logo.png" alt="logo" class="h-8 w-8">
-                                @elseif(config('constants.ABREVIATURA') == 'SIGATEC')
-                                <img src="img/logo_inatec.png" alt="logo" class="h-8 w-8">
-                                @elseif(config('constants.ABREVIATURA') == 'SIGAU')
-                                <img src="img/logo_umbeluzy.png" alt="logo" class="h-8 w-8">
-                                @endif --}}
-                        <span
-                            class="ml-2 text-2xl font-semibold whitespace-nowrap">{{ config('constants.ABREVIATURA') }}</span>
-                    </a>
-                </div>
-
-
-                <div class="flex items-center">
-                    <!-- Botão de Notificação -->
-                    <button class="p-2 group hover:bg-gray-100 rounded-lg">
-                        <svg class="w-6 h-6 text-gray-500 dark:text-white group-hover:text-gray-900"
-                            xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                            <path
-                                d="M17.133 12.632v-1.8a5.406 5.406 0 0 0-4.154-5.262.955.955 0 0 0 .021-.106V3.1a1 1 0 0 0-2 0v2.364a.955.955 0 0 0 .021.106 5.406 5.406 0 0 0-4.154 5.262v1.8C6.867 15.018 5 15.614 5 16.807 5 17.4 5 18 5.538 18h12.924C19 18 19 17.4 19 16.807c0-1.193-1.867-1.789-1.867-4.175ZM8.823 19a3.453 3.453 0 0 0 6.354 0H8.823Z" />
-                        </svg>
-                    </button>
-
-                    <!-- Botão de Idiomas -->
-                    <button data-dropdown-toggle="listasuspensaIdiomas" class="p-2 hover:bg-gray-100 rounded-lg group"
-                        aria-expanded="false">
-                        <span class="inline-flex items-center">{{ strtoupper($locale) }} <svg
-                                class="w-4 h-4 ml-2  text-gray-800 dark:text-white" aria-hidden="true"
-                                xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
-                                viewBox="0 0 24 24">
-                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                    stroke-width="2" d="m19 9-7 7-7-7" />
-                            </svg>
-                        </span>
-                    </button>
-
-                    <!-- Dropdown de Idiomas -->
-                    <div id="listasuspensaIdiomas" class="hidden z-50 py-2 bg-white w-32 text-gray-600 shadow rounded">
-                        <ul><a href="{{ route('lang.switch', 'pt') }}"
-                                class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Português') }}</a>
-                        </ul>
-                        <ul><a href="{{ route('lang.switch', 'en') }}"
-                                class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Inglês') }}</a>
-                        </ul>
-                        <ul><a href="{{ route('lang.switch', 'es') }}"
-                                class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Espanhol') }}</a>
-                        </ul>
-                        <ul><a href="{{ route('lang.switch', 'fr') }}"
-                                class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Francês') }}</a>
-                        </ul>
-                    </div>
-
-                    <!-- Botão de Usuário -->
-                    <button data-dropdown-toggle="menuUsuarioDropdown" class="rounded-full p-1 hover:bg-gray-100 group"
-                        aria-expanded="false">
-                        <svg class="w-6 h-6 text-gray-500 dark:text-white group-hover:text-gray-900"
-                            xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                            <path fill-rule="evenodd"
-                                d="M12 20a7.966 7.966 0 0 1-5.002-1.756v-.683c0-1.794 1.492-3.25 3.333-3.25h3.334c1.84 0 3.333 1.456 3.333 3.25v.683A7.966 7.966 0 0 1 12 20ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10c0 5.5-4.44 9.963-9.932 10H12C6.438 21.962 2 17.5 2 12Zm10-5c-1.84 0-3.333 1.455-3.333 3.25S10.159 13.5 12 13.5c1.84 0 3.333-1.455 3.333-3.25S13.841 7 12 7Z"
-                                clip-rule="evenodd" />
-                        </svg>
-                        <span class="sr-only">{{ __('Abrir menu de usuário') }}</span>
-                    </button>
-
-                    <!-- Dropdown de Usuário -->
-                    <div id="menuUsuarioDropdown"
-                        class="hidden z-40 my-4 bg-white py-2 divide-y divide-gray-200 text-base w-56 rounded shadow">
-                        <div class="py-3 px-4">
-                            @if (session('user'))
-                                <span class="block text-sm text-gray-900 font-semibold">
-                                    {{ session('user')['nome'] }}
-                                </span>
-                                <span class="block text-sm text-gray-500 truncate">
-                                    {{ session('user')['email'] }}
-                                </span>
-                            @endif
-
-                        </div>
-
-                        <ul class="py-1 text-gray-500">
-                            @if (session('user'))
-                                <li class="{{ session('user')['Admin'] == 1 ? '' : 'hidden' }}">
-                                    <a href="{{ route('loginAs') }}"
-                                        class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Entrar como') }}</a>
-                                </li>
-                            @endif
-                            <li><a href="{{ route('perfil') }}"
-                                    class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Perfil') }}</a>
-                            </li>
-                            <li><a href="{{ route('alterar_senha') }}"
-                                    class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Alterar senha') }}</a>
-                            </li>
-                            <li><a href="#"
-                                    class="block text-sm py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Configurações') }}</a>
-                            </li>
-                        </ul>
-                        <ul class="py-1 text-gray-500">
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit"
-                                    class="block w-full text-sm text-start py-1.5 px-4 hover:bg-gray-100 hover:text-gray-900">{{ __('Sair') }}</button>
-
-                            </form>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Barra Lateral -->
-        <aside id="navegacao-lateral"
-            class="fixed top-0 left-0 z-40 w-64  md:w-20 h-full bg-white pt-14 transition-transform -translate-x-full border-r border-gray-200 md:translate-x-0 duration-300">
-            <div class="overflow-y-auto py-5 px-3 h-full">
-                <ul id="menu-items" class="space-y-2">
-                    <li class="group"><a href="{{ route('home') }}" data-tooltip-target="tooltip-home"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium text-gray-600 {{ Request::routeIs('home') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}  dark:text-white rounded-lg group-hover:text-gray-900 hover:bg-gray-100">
-                            <svg class="w-6 h-6 mr-2 text-gray-600 dark:text-white group-hover:text-gray-900"
-                                xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
-                                <path fill-rule="evenodd"
-                                    d="M11.293 3.293a1 1 0 0 1 1.414 0l6 6 2 2a1 1 0 0 1-1.414 1.414L19 12.414V19a2 2 0 0 1-2 2h-3a1 1 0 0 1-1-1v-3h-2v3a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2v-6.586l-.293.293a1 1 0 0 1-1.414-1.414l2-2 6-6Z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span class="menu-text md:hidden">{{ __('Home') }}</span></a>
-                        <div id="tooltip-home" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            {{ __('Home') }}
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    @if(config('constants.ABREVIATURA') == 'SIGAM')
-                        <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                                href="https://e-poslaboral.am.ac.mz/" data-tooltip-target="tooltip-posLaboral"
-                                data-tooltip-placement="right"
-                                class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium text-gray-600 dark:text-white rounded-lg group-hover:text-gray-900 hover:bg-gray-100">
-                                <i class="fi fi-sr-school text-xl mr-2 mt-1"></i> <span
-                                    class="menu-text md:hidden">{{ __('Pós-laboral') }}</span></a>
-                            <div id="tooltip-posLaboral" role="tooltip"
-                                class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                                <span class="text-nowrap">{{ __('Pós-laboral') }}</span>
-                                <div class="tooltip-arrow" data-popper-arrow></div>
-                            </div>
-                        </li>
-                    @endif
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}">
-                        <a href="{{ route('bolsa') }}" data-tooltip-target="tooltip-bolsa"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('bolsa') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-ss-budget-alt text-xl mr-2 mt-1"></i><span class="menu-text md:hidden">
-                                {{ __('Minha Bolsa') }}</span>
+<body class="siga-portal">
+    @include('partials.carregamento')
+    @php
+        $sigla = config('constants.ABREVIATURA');
+        $logo = match ($sigla) {
+            'SIGAM' => 'logo.png', 'SIGATEC' => 'logo_inatec.png', 'SIGAU' => 'logo_umbeluzy.png', default => null,
+        };
+        $utilizador = trim((string) session('user.nome')) ?: __('Utilizador');
+        $estudantePortal = session()->has('estudante');
+        $docentePortal = session()->has('professor');
+        $navegacao = ['Geral' => [['home', 'Agenda académica', 'agenda', [], isset($perfilAgenda) ? ['vista_agenda' => $perfilAgenda] : []]]];
+        $perfisAula = \App\Support\PerfilAgenda::aulas(app('session.store'));
+        if ($perfisAula) {
+            $vistaAula = $perfilAgenda ?? (request()->is('professor/*') ? 'professor' : 'estudante');
+            $navegacao['Geral'][] = ['agenda.historico', 'Histórico de aulas', 'historico', [],
+                ['vista_agenda' => isset($perfisAula[$vistaAula]) ? $vistaAula : array_key_first($perfisAula)]];
+        }
+        if ($docentePortal) {
+            $navegacao['Docência'] = [['disciplina_a_licionar', 'Disciplinas a leccionar', 'livro', ['turma_professor','exame_frequencia_p']]];
+        }
+        if (isset($perfisAula['professor'])) {
+            $navegacao['Docência'][] = ['agenda.disponibilidade.pagina', 'Disponibilidade', 'relogio', [], ['vista_agenda' => 'professor']];
+        }
+        if ($estudantePortal) {
+            $navegacao['Área académica'] = [
+                ['turma', 'Minha turma', 'turma'], ['disciplinaVsCurso', 'Disciplinas do curso', 'livro'],
+                ['nota_frequencia', 'Notas de frequência', 'pauta'], ['nota_exame', 'Notas de exame', 'exame'],
+            ];
+            $navegacao['Finanças'] = [['financa', 'Situação financeira', 'pagamento'], ['bolsa', 'Minha bolsa', 'bolsa']];
+            $navegacao['Secretaria'] = [['pedidos', 'Pedidos', 'pedido'], ['respostas', 'Respostas', 'mensagem']];
+            if ($sigla === 'SIGAM') {
+                $navegacao['Secretaria'][] = [null, 'Pós-laboral', 'externo'];
+            }
+        }
+        $idiomas = ['pt'=>'Português', 'en'=>'Inglês', 'es'=>'Espanhol', 'fr'=>'Francês'];
+        $idioma = $locale ?? app()->getLocale();
+    @endphp
+    <a class="siga-saltar" href="#conteudo-principal">{{ __('Saltar para o conteúdo') }}</a>
+    <button class="siga-sombra" type="button" tabindex="-1" data-fechar-menu aria-label="{{ __('Fechar navegação') }}" hidden></button>
+    <aside class="siga-lateral" id="navegacao-lateral" aria-label="{{ __('Menu principal') }}">
+        <a class="siga-marca" href="{{ route('home') }}">
+            <span class="siga-emblema">@if ($logo)<img src="{{ asset('img/'.$logo) }}" alt="">@else @include('partials.icone', ['icone'=>'exame']) @endif</span>
+            <span class="siga-texto"><strong>{{ $sigla }}</strong><small>{{ __('Portal académico') }}</small></span>
+        </a>
+        <button class="siga-fechar" type="button" data-fechar-menu aria-label="{{ __('Fechar navegação') }}">@include('partials.icone',['icone'=>'fechar'])</button>
+        <nav class="siga-grupos" aria-label="{{ __('Navegação principal') }}">
+            @foreach ($navegacao as $grupo => $itens)
+                <div class="siga-grupo">
+                    <h2 class="siga-texto">{{ __($grupo) }}</h2>
+                    @foreach ($itens as $item)
+                        @php
+                            [$destino, $nomeItem, $iconeItem] = $item;
+                            $activo = $destino && request()->routeIs($destino, ...($item[3] ?? []));
+                        @endphp
+                        <a class="siga-item" href="{{ $destino ? route($destino, $item[4] ?? []) : 'https://e-poslaboral.am.ac.mz/' }}"
+                           title="{{ __($nomeItem) }}" aria-label="{{ __($nomeItem) }}" @if ($activo) aria-current="page" @endif>
+                            @include('partials.icone',['icone'=>$iconeItem])
+                            <span class="siga-texto">{{ __($nomeItem) }}</span>
                         </a>
-                        <div id="tooltip-bolsa" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Minha Bolsa') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('financa') }}" data-tooltip-target="tooltip-financa"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('financa') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-ss-coins text-xl mr-2 mt-1"></i> <span
-                                class="menu-text md:hidden">{{ __('Situação Financeira') }}</span></a>
-                        <div id="tooltip-financa" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Situação Financeira') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('nota_frequencia') }}" data-tooltip-target="tooltip-frequencia"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('nota_frequencia') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-br-arrow-trend-up text-xl mr-2 mt-1"></i> <span
-                                class="menu-text md:hidden">{{ __('Nota Frequência') }}</span></a>
-                        <div id="tooltip-frequencia" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Nota Frequência') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('nota_exame') }}" data-tooltip-target="tooltip-exame"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('nota_exame') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-sr-mobile text-xl mr-2 mt-1"></i> <span
-                                class="menu-text md:hidden">{{ __('Nota Exame') }}</span></a>
-                        <div id="tooltip-exame" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Nota Exame') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('pedidos') }}" data-tooltip-target="tooltip-pedido"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('pedidos') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-ss-hourglass-start text-xl mr-2 mt-1 transform rotate-180"></i> <span
-                                class="menu-text md:hidden">{{ __('Pedidos') }}</span></a>
-                        <div id="tooltip-pedido" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Pedidos') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('respostas') }}" data-tooltip-target="tooltip-resposta"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('respostas') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-ss-hourglass-start text-xl mr-2 mt-1"></i> <span
-                                class="menu-text md:hidden">{{ __('Respostas') }}</span></a>
-                        <div id="tooltip-resposta" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Respostas') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('turma') }}" data-tooltip-target="tooltip-turma"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('turma') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-sr-presentation text-xl mr-2 mt-1"></i> <span
-                                class="menu-text md:hidden">{{ __('Minha Turma') }}</span></a>
-                        <div id="tooltip-turma" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Minha Turma') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group" {{ session()->has('professor') === false ? 'hidden' : '' }}><a
-                            href="{{ route('disciplina_a_licionar') }}"
-                            data-tooltip-target="tooltip-disciplinaLecionar" data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('disciplina_a_licionar') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-ss-book-open-cover text-xl mr-2 mt-1"></i>
-                            <span class="menu-text md:hidden"> {{ __('Disciplina a lecionar') }}</span></a>
-                        <div id="tooltip-disciplinaLecionar" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Disciplina a lecionar') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                    <li class="group {{ session()->has('estudante') === false ? 'hidden' : '' }}"><a
-                            href="{{ route('disciplinaVsCurso') }}" data-tooltip-target="tooltip-disciplinaVsCurso"
-                            data-tooltip-placement="right"
-                            class="flex items-center md:justify-center justify-start p-2 py-1.5 text-sm md:text-base font-medium rounded-lg group-hover:text-gray-900 dark:text-white hover:bg-gray-100 {{ Request::routeIs('disciplinaVsCurso') ? 'text-gray-900 bg-gray-100' : 'text-gray-600' }}">
-                            <i class="fi fi-sr-e-learning text-xl mr-2 mt-1"></i>
-                            <span class="menu-text md:hidden"> {{ __('Disciplina vs Curso') }}</span></a>
-                        <div id="tooltip-disciplinaVsCurso" role="tooltip"
-                            class=" absolute z-10 invisible hidden md:inline-block px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg shadow-sm opacity-0 tooltip dark:bg-gray-700">
-                            <span class="text-nowrap">{{ __('Disciplina vs Curso') }}</span>
-                            <div class="tooltip-arrow" data-popper-arrow></div>
-                        </div>
-                    </li>
-                </ul>
+                    @endforeach
+                </div>
+            @endforeach
+        </nav>
+        <a href="{{ route('perfil', isset($perfilAgenda) ? ['vista_agenda' => $perfilAgenda] : []) }}" class="siga-item siga-conta" title="{{ __('O meu perfil') }}" aria-label="{{ __('O meu perfil') }}" @if (request()->routeIs('perfil','atualizar_dados_pessoais')) aria-current="page" @endif>
+            @include('partials.icone',['icone'=>'perfil'])<span class="siga-texto">{{ __('O meu perfil') }}</span>
+        </a>
+    </aside>
+    <div class="siga-area">
+        <header class="siga-topo">
+            <button type="button" class="siga-menu" aria-controls="navegacao-lateral" aria-expanded="true" aria-label="{{ __('Alternar navegação') }}" data-menu>
+                @include('partials.icone',['icone'=>'menu'])
+            </button>
+            <a class="siga-marca-movel" href="{{ route('home') }}">{{ $sigla }}</a>
+            <div class="siga-data">@include('partials.icone',['icone'=>'agenda'])<time datetime="{{ now()->toDateString() }}">{{ ucfirst(now()->locale(app()->getLocale())->isoFormat('dddd, D [de] MMMM [de] YYYY')) }}</time></div>
+            <div class="siga-ferramentas">
+                <details class="siga-pop">
+                    <summary aria-label="{{ __('Seleccionar idioma') }}">@include('partials.icone',['icone'=>'idioma']){{ strtoupper($idioma) }} @include('partials.icone',['icone'=>'seta'])</summary>
+                    <div class="siga-pop-conteudo">
+                        @foreach ($idiomas as $codigo => $lingua)
+                            <a href="{{ route('lang.switch',$codigo) }}" lang="{{ $codigo }}" @if ($codigo === $idioma) aria-current="true" @endif>{{ __($lingua) }}</a>
+                        @endforeach
+                    </div>
+                </details>
+                <details class="siga-pop siga-utilizador">
+                    <summary aria-label="{{ __('Menu do utilizador') }}">
+                        <span class="siga-avatar">{{ mb_strtoupper(mb_substr($utilizador,0,1)) }}</span>
+                        <span class="siga-nome">{{ $utilizador }}</span>
+                        @include('partials.icone',['icone'=>'seta'])
+                    </summary>
+                    <div class="siga-pop-conteudo">
+                        <div class="siga-identidade"><strong>{{ $utilizador }}</strong><small>{{ session('user.email') }}</small></div>
+                        @if (in_array(session('user.Admin'), [true, 1, '1'], true))
+                            <a href="{{ route('loginAs') }}">{{ __('Entrar como') }}</a>
+                        @endif
+                        <a href="{{ route('perfil', isset($perfilAgenda) ? ['vista_agenda' => $perfilAgenda] : []) }}">{{ __('Perfil') }}</a>
+                        <a href="{{ route('alterar_senha') }}">{{ __('Alterar senha') }}</a>
+                        @include('partials.tema')
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit">@include('partials.icone',['icone'=>'sair']){{ __('Sair') }}</button>
+                        </form>
+                    </div>
+                </details>
             </div>
-        </aside>
-
-        <!-- Conteúdo Principal -->
-        <main id="conteudo-principal" class=" md:ml-20 h-auto pt-16 transition-all duration-300">
+        </header>
+        <main id="conteudo-principal" class="siga-conteudo" tabindex="-1">
             @yield('content')
         </main>
     </div>
@@ -437,9 +247,6 @@
     </div>
 
     <script>
-        window.addEventListener("load", function() {
-            document.getElementById("preloader").classList.add("hidden");
-        });
         
            function copyInviteLink() {
             const input = document.getElementById('invite-link-input');
@@ -478,22 +285,6 @@
         var setLocale = "{{ app()->getLocale() }}";
     </script>
     
-
-    <!--Start of Tawk.to Script-->
-    {{-- <script type="text/javascript">
-        var Tawk_API = Tawk_API || {},
-            Tawk_LoadStart = new Date();
-        (function() {
-            var s1 = document.createElement("script"),
-                s0 = document.getElementsByTagName("script")[0];
-            s1.async = true;
-            s1.src = 'https://embed.tawk.to/671960794304e3196ad6dc45/1iati1nrk';
-            s1.charset = 'UTF-8';
-            s1.setAttribute('crossorigin', '*');
-            s0.parentNode.insertBefore(s1, s0);
-        })(); --}}
-    </script>
-    <!--End of Tawk.to Script-->
 
 </body>
 

@@ -1,0 +1,36 @@
+.hist-painel { border:1px solid var(--siga-borda); border-radius:1rem; background:var(--siga-superficie,#fff); box-shadow:var(--siga-sombra); }
+.hist-filtros,.hist-paginas,.hist-aviso { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:1.2rem clamp(1rem,2vw,1.6rem); }
+.hist-filtros { align-items:end; border-bottom:1px solid var(--siga-borda); }
+.hist-filtros label { display:grid; gap:.28rem; min-width:0; font-size:.85rem; color:var(--siga-texto); font-weight:600; }
+.hist-filtros label:first-of-type { flex:1 1 16rem; max-width:30rem; }
+.hist-filtros label input { font-size:.9rem; font-weight:400; min-width:0; width:100%; border:1px solid var(--siga-borda); border-radius:.55rem; background:var(--siga-base,#f8fafc); color:var(--siga-tinta); padding:.5rem .78rem; }
+.hist-filtros input,.hist-filtros button,.hist-filtros a { height:2.65rem; }
+.hist-painel a,.hist-abrir { display:inline-flex; align-items:center; gap:.45rem; color:var(--siga-verde); font-size:.88rem; font-weight:600; }
+.hist-painel a:hover { text-decoration:underline; }
+.hist-lista > li:not(.hist-aviso) { display:grid; align-items:center; gap:1.35rem; grid-template-columns:7.5rem minmax(0,1fr) auto auto; padding:1.35rem clamp(1rem,2vw,1.6rem); }
+.hist-lista li + li,.hist-paginas { border-top:1px solid var(--siga-borda); }
+.hist-data { display:grid; gap:.25rem; font-variant-numeric:tabular-nums; }
+.hist-data time,.hist-aula h2 { color:var(--siga-azul); font-weight:650; font-size:1rem; }
+.hist-data span,.hist-aula p,.hist-aviso,.hist-paginas { font-size:.88rem; color:var(--siga-texto); }
+.hist-aula { overflow-wrap:anywhere; }
+.hist-recursos { display:flex; flex-wrap:wrap; gap:.3rem 1rem; margin-top:.48rem; font-size:.8rem; color:var(--siga-fraco); }
+.hist-recursos span { display:inline-flex; align-items:center; gap:.28rem; }
+.hist-recursos .siga-icone { width:1rem; height:1rem; }
+.hist-estado { justify-self:start; font-size:.78rem; padding:.28rem .6rem; border-radius:1rem; color:var(--siga-texto); background:var(--siga-base,#eff3f6); }
+.hist-estado[data-confirmada] { background:var(--siga-realce,#def5ef); color:var(--siga-verde); }
+.hist-abrir { justify-content:center; border-radius:.58rem; border:1px solid var(--siga-borda); padding:.64rem .86rem; }
+.hist-abrir:hover { background:var(--siga-suave); }
+.hist-paginas { justify-content:center; }
+@media(max-width:1100px) {
+    .hist-lista > li:not(.hist-aviso) { grid-template-columns:minmax(0,1fr) auto; gap:.68rem; }
+    .hist-data { grid-column:1; grid-row:1; display:flex; flex-wrap:wrap; gap:.25rem .65rem; align-items:center; }
+    .hist-estado { grid-column:2; grid-row:1; justify-self:end; }
+    .hist-aula { grid-column:1; }
+    .hist-abrir { justify-self:end; }
+}
+@media(max-width:610px) {
+    .hist-filtros label:first-of-type,.hist-filtros label { max-width:100%; flex:1 1 100%; }
+    .hist-aula,.hist-abrir { grid-column:1/-1; }
+    .hist-abrir { justify-self:stretch; }
+    .hist-recursos { gap:.35rem .7rem; }
+}

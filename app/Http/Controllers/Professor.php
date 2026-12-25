@@ -23,38 +23,54 @@ class Professor extends Controller
             return redirect()->route('login');
         }
 
-        $title = '';
-        $email = '';
-        $locale = App::getLocale();
-        /* ver esse metodo */
-        if (empty(session('professor'))) {
+        $email = trim((string) session('user.email', ''));
+        if (empty(session('professor')) || $email === '') {
             return redirect()->route('home')->with('error', [
                 'title' => 'Acesso Negado!',
-                'message' => ' Você não tem permissão para visualizar este perfil de usuário. Por favor, verifique se está logado com a conta correta ou entre em contato com o administrador do sistema para mais informações.
-        ',
-            ]);
-        }
-        /* fim do metodo */
-        if (session('user')) {
-            $email = session('user')['email'];
-            $email = Tools::aesEncriptar($email);
-        }
-        $responseData = Http::post(config('constants.URL_BASE').'disciplina_a_licionar', [
-            'email' => $email,
-        ]);
-        if ($responseData->successful()) {
-            $data = $responseData->json();
-            $disciplinas = $data['data'];
-        } else {
-           // dd($responseData->json());
-            $errorDetails = $responseData->json();
-            return redirect()->route('internal_error_server_e')->with('internalErrorServer', [
-                'status' => $responseData->getStatusCode(),
-                'title' => 'Erro',
-                'message' => $responseData->json()['message'],
+                'message' => 'Não tem permissão para visualizar as disciplinas deste perfil.',
             ]);
         }
 
+        $resposta = Http::acceptJson()->post(config('constants.URL_BASE').'disciplina_a_licionar', [
+            'email' => Tools::aesEncriptar($email),
+        ]);
+        $linhas = $resposta->json('data');
+        // A API legada também usa HTTP 400 quando o docente não tem atribuições.
+        $semDados = $resposta->status() === 400 && $linhas === []
+            && $resposta->json('message') === 'Sem dados para exibir!';
+        if (!$semDados && (!$resposta->successful() || !is_array($linhas) || $resposta->json('status') === false)) {
+            return redirect()->route('internal_error_server_e')->with('internalErrorServer', [
+                'status' => $resposta->status(),
+                'title' => 'Erro',
+                'message' => $resposta->json('message') ?: 'Não foi possível obter as disciplinas.',
+            ]);
+        }
+
+        // A pesquisa e a paginação são locais. A grelha só deve receber atribuições activas.
+        $disciplinas = [];
+        $professor = trim((string) session('user.ProfessorStamp', ''));
+        foreach ($linhas as $linha) {
+            if (!is_array($linha) || !is_scalar($linha['dli_id'] ?? null) || trim((string) $linha['dli_id']) === '') {
+                continue;
+            }
+            $activo = $linha['Activo'] ?? null;
+            if (is_string($activo)) {
+                $activo = strtolower(trim($activo));
+            }
+            if (!in_array($activo, ['activo', 'ativo', '1', 1, true], true)) {
+                continue;
+            }
+            // Algumas versões da API incluem o identificador do docente na resposta.
+            if (isset($linha['ProfessorStamp']) && $professor !== ''
+                && trim((string) $linha['ProfessorStamp']) !== $professor) {
+                continue;
+            }
+            $linha['Activo'] = 'Activo';
+            $disciplinas[] = $linha;
+        }
+
+        $title = '';
+        $locale = App::getLocale();
 
         return view('disiplinaalicionar', compact('title', 'locale', 'disciplinas'));
     }

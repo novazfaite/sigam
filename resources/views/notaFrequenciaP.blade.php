@@ -13,7 +13,7 @@
         </div>
     </nav>
 
-    <div class="my-4 flex flex-col items-start justify-between gap-3 px-4 md:flex-row md:items-center">
+    <div class="siga-titulo my-4 flex flex-col items-start justify-between gap-3 px-4 md:flex-row md:items-center">
         <h1 class="text-xl font-medium text-gray-900 md:text-2xl">Notas de frequência</h1>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('disciplina_a_licionar') }}"

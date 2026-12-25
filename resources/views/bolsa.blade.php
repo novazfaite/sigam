@@ -35,7 +35,7 @@
     </nav>
 
 
-    <div class="p-6 bg-white dark:bg-gray-900">
+    <div class="siga-titulo p-6 bg-white dark:bg-gray-900">
         <h1 class="text-xl md:text-2xl font-medium text-gray-900 dark:text-white">{{ __('Minha Bolsa') }}</h1>
 
     </div>
@@ -81,7 +81,7 @@
             </table>
         </div>
                     {{-- Resumo da conta --}}
-                    <div class="p-4 mt-4 bg-white  border-t  w-full">
+                    <div class="siga-resumo-financeiro p-4 mt-4">
                         <h2 class="text-lg md:text-xl font-semibold text-cyan-700 mb-4">Resumo da Conta</h2>
         
         
@@ -119,7 +119,7 @@
 
 
         <script>
-        if (document.getElementById("search-table") && typeof simpleDatatables.DataTable !== 'undefined') {
+        if (document.getElementById("search-table") && typeof window.simpleDatatables?.DataTable !== 'undefined') {
             const dataTable = new simpleDatatables.DataTable("#search-table", {
                 searchable: true,
                 sortable: true,

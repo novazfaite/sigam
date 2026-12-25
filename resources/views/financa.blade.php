@@ -122,7 +122,7 @@
     @if (session('success'))
     <div id="paymentSuccessModal" tabindex="-1" aria-hidden="true"
         class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-        '<div class="relative p-4 w-full max-w-md ">
+        <div class="relative p-4 w-full max-w-md ">
 
             <div class="relative bg-white rounded-lg shadow-md">
                 <button type="button"
@@ -157,7 +157,7 @@
     @if (session('error'))
     <div id="paymentErrorModal" tabindex="-1" aria-hidden="true"
         class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-center p-4 overflow-y-hidden">
-        '<div class="relative p-4 w-full max-w-md ">
+        <div class="relative p-4 w-full max-w-md ">
 
             <div class="relative bg-white rounded-lg shadow-md">
                 <button type="button"
@@ -288,28 +288,28 @@
 
     @if (is_array($lista_pagamentos) && count($lista_pagamentos) > 0)
 
-    <div class="p-6 bg-white ">
+    <div class="siga-titulo p-6 bg-white ">
         <div class="flex items-center justify-between">
             <h1 class="text-base md:text-2xl font-medium text-gray-900 ">{{ __('Situação Financeira') }}</h1>
-            <h1 class="text-base md:text-2xl font-medium text-gray-900 ">
+            <p>
                 {{ __('Entidade - ') . config('constants.ENTIDADE') }}
-            </h1>
+            </p>
         </div>
 
     </div>
 
     <!-- Tabela -->
     <div
-        class="flex flex-col md:flex-row justify-between items-center mb-4 px-4 w-full space-y-4 md:space-y-0 md:space-x-4">
+        class="siga-filtros-tabela justify-between">
         <div class="flex flex-col items-center md:flex-row space-y-4 md:space-y-0 md:space-x-4 w-full md:w-auto">
-            <input type="text" id="customSearch"
+            <input type="text" id="customSearch" aria-label="Pesquisar registos"
                 class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
                 placeholder="Pesquisar..." />
             <form action="{{ route('financa') }}" method="GET" id="financaForm" class="w-full">
                 @php
                 $year = date('y');
                 @endphp
-                <input type="number" id="inputYear" name="year" value="{{ $year }}"
+                <input type="number" id="inputYear" aria-label="Ano" name="year" value="{{ $year }}"
                     class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
                     placeholder="buscar ano letivo" />
             </form>
@@ -649,6 +649,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const modalElement = document.getElementById('paymentErrorModal');
 
+        if (!modalElement || !window.Modal) return;
         const modal = new Modal(modalElement);
         modal.show();
 
@@ -656,6 +657,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         const modalElement = document.getElementById('paymentSuccessModal');
 
+        if (!modalElement || !window.Modal) return;
         const modal = new Modal(modalElement);
         modal.show();
 
@@ -693,12 +695,12 @@
     document.getElementById('inputYear').addEventListener('input', function(event) {
         const input = event.target;
         if (input.value.length === 4) {
-            document.getElementById('financaForm').submit();
+            document.getElementById('financaForm').requestSubmit();
         }
     });
 </script>
 <script>
-    // if (document.getElementById("search-table") && typeof simpleDatatables.DataTable !== 'undefined') {
+    // if (document.getElementById("search-table") && typeof window.simpleDatatables?.DataTable !== 'undefined') {
     //     const dataTable = new simpleDatatables.DataTable("#search-table", {
     //         searchable: true,
     //         sortable: true,

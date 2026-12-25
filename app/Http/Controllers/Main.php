@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Classes\PDF;
 use App\Classes\Tools;
+use App\Support\PerfilAgenda;
+use App\Support\SessaoPortal;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -133,24 +135,15 @@ session()->put([
                     return redirect()->route('redefinicao_senha_form', ['email' => $email]);
                 }
                 
-                if (!empty($dataUser['data']['professor'])) {
-                        session(['professor' => $dataUser['data']['professor'], 'edition' => $edition['message'],]);
-                    }
-
-                if ($dataUser['message'] == 'successfull login') {
-                    session(['user' => $dataUser['data']['usuario'][0], 'edition' => $edition['message'],]);
-                    $forceupdate = session('user')['forceupdate'] ?? false;
-
-                    if (!empty($dataUser['data']['estudante'])) {
-                        session(['estudante' => $dataUser['data']['estudante'], 'edition' => $edition['message']]);
-                        if ($forceupdate == true) {
-                      
-                            return Redirect::route('atualizar_dados_pessoais')->with('atualizar_campos', true);
-                        }
-                    }
-                    
+                if ($dataUser['message'] !== 'successfull login') {
+                    return redirect()->back()->with('error', 'Credenciais inválidas!');
                 }
-                return redirect()->intended('home');
+                SessaoPortal::iniciar($request->session(), $dataUser['data'], $edition['message']);
+                if (session()->has('estudante') && session('user.forceupdate')) {
+                    return Redirect::route('atualizar_dados_pessoais')->with('atualizar_campos', true);
+                }
+
+                return SessaoPortal::regressarAoPerfil($request->session()) ?? redirect()->intended('home');
             } else {
                 $error = $response->json();
                 if (!$error['status'] && isEmpty($error['data'])) {
@@ -1293,17 +1286,36 @@ function mandar_emails($email, $body, $assunto)
             session()->put('alt_curso', $request->alt_curso);
         }
     }
-    public function perfil()
+    public function iniciarSessaoPerfil(Request $request)
+    {
+        $sessao = $request->session();
+        if (SessaoPortal::propria($sessao)) {
+            return redirect()->route('perfil');
+        }
+
+        $vista = $sessao->has('user') ? PerfilAgenda::actual($request) : '';
+        $sessao->invalidate();
+        $sessao->regenerateToken();
+        // Não transportar o e-mail, a ficha ou um endereço de retorno da sessão anterior.
+        $sessao->put('perfil_retorno', $vista);
+
+        return redirect()->route('login');
+    }
+
+    public function perfil(Request $request)
     {
         $title = '';
         $locale = App::getLocale();
         // dd(session('user'), session('estudante'));
         // dd(session('user'),session('professor'));
         // dd(session('user'),session('funcionario'));
-        if (!session()->has('estudante')) {
-            return redirect()->back();
+        if (!session()->has('user')) {
+            return redirect()->route('login');
         }
-        return view('perfil', compact('title', 'locale'));
+        $perfisAgenda = PerfilAgenda::disponiveis($request->session());
+        $perfilAgenda = PerfilAgenda::actual($request);
+        return view($perfilAgenda === 'estudante' ? 'perfil' : 'agenda.perfil',
+            compact('title', 'locale', 'perfilAgenda', 'perfisAgenda'));
     }
 
     public function index()
