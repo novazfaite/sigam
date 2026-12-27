@@ -49,13 +49,82 @@ final class SalaAulaTest extends TestCase
                     $view->assertSee('data-sala-aula', false)->assertSee('data-sala-form="mensagem"', false)
                         ->assertSee('agenda/sala?vista_agenda='.$perfil, false)->assertDontSee('token-sala-ficticio');
                     if ($perfil === 'professor') {
-                        $view->assertSee('data-sala-form="material"', false)->assertSee('data-sala-form="tarefa"', false);
+                        $view->assertSee('data-sala-form="material"', false)->assertSee('data-sala-form="tarefa"', false)
+                            ->assertSee('data-sala-remocao', false)->assertSee('agenda/sala/remover?vista_agenda=professor', false)
+                            ->assertSee('Seleccione uma aula futura');
                     } else {
-                        $view->assertDontSee('data-sala-form="material"', false)->assertDontSee('data-sala-form="tarefa"', false);
+                        $view->assertDontSee('data-sala-form="material"', false)->assertDontSee('data-sala-form="tarefa"', false)
+                            ->assertDontSee('data-sala-remocao', false)->assertDontSee('agenda/sala/remover', false)
+                            ->assertDontSee('Seleccione uma aula futura');
                     }
                 }
             }
         }
+    }
+
+    public function test_preparacao_apenas_com_permissao_da_api_para_o_docente_da_aula(): void
+    {
+        $aula = ['evento_id'=>5, 'aberta'=>false, 'tarefas'=>[], 'mensagens'=>[], 'materiais'=>[]];
+        Http::fake([self::API => Http::sequence()
+            ->push(['status'=>true, 'data'=>$aula + ['preparacao'=>true]])
+            ->push(['status'=>true, 'data'=>$aula])
+            ->push(['status'=>true, 'data'=>$aula + ['preparacao'=>true]])]);
+        $this->entrar('professor');
+        $this->getJson('/agenda/sala?evento_id=5')->assertOk()
+            ->assertJsonPath('data.preparacao',true)->assertJsonPath('data.aberta',false);
+        $this->getJson('/agenda/sala?evento_id=5&preparacao=1')->assertOk()->assertJsonPath('data.preparacao',false);
+        $this->entrar();
+        $this->getJson('/agenda/sala?evento_id=5')->assertOk()->assertJsonPath('data.preparacao',false);
+    }
+
+    public function test_remocao_so_e_apresentada_ao_docente_autorizado_e_na_janela_de_escrita(): void
+    {
+        $aula = ['evento_id'=>5, 'tarefas'=>[], 'mensagens'=>[], 'materiais'=>[
+            ['id'=>7, 'pode_remover'=>true, 'UsuarioStamp'=>'interno'], ['id'=>8, 'pode_remover'=>false], ['id'=>9],
+        ]];
+        Http::fake([self::API => Http::sequence()
+            ->push(['status'=>true, 'data'=>$aula + ['aberta'=>false,'preparacao'=>true]])
+            ->push(['status'=>true, 'data'=>$aula + ['aberta'=>true]])
+            ->push(['status'=>true, 'data'=>$aula + ['aberta'=>false]])
+            ->push(['status'=>true, 'data'=>$aula + ['aberta'=>true]])]);
+        $this->entrar('professor');
+        foreach ([true,true,false,false] as $i => $pode) {
+            if ($i === 3) {
+                $this->entrar('estudante');
+            }
+            $this->getJson('/agenda/sala?evento_id=5')->assertOk()->assertDontSee('interno')
+                ->assertJsonPath('data.materiais.0.pode_remover', $pode)
+                ->assertJsonPath('data.materiais.1.pode_remover', false)
+                ->assertJsonPath('data.materiais.2.pode_remover', false);
+        }
+    }
+
+    public function test_remover_valida_identidade_aula_material_e_confirmacao_da_api(): void
+    {
+        $rota = '/agenda/sala/remover';
+        $dados = ['evento_id'=>5, 'material_id'=>7];
+        Http::fake([self::API.'/remover' => Http::sequence()
+            ->push(['status'=>true,'data'=>['id'=>7]])
+            ->push(['status'=>false],404)->push(['status'=>false],409)
+            ->push(['status'=>true,'data'=>['id'=>99]])]);
+        $this->postJson($rota, $dados)->assertUnauthorized();
+        foreach ([['estudante',false],['professor',true],['funcionario',false]] as [$perfil,$representacao]) {
+            $this->entrar($perfil,$representacao);
+            $this->postJson($rota, $dados)->assertForbidden();
+        }
+        $this->entrar('professor');
+        $this->getJson($rota.'?evento_id=5&material_id=7')->assertStatus(405);
+        $this->postJson($rota, ['evento_id'=>5])->assertUnprocessable();
+        $this->postJson($rota, ['evento_id'=>0, 'material_id'=>7])->assertUnprocessable();
+        Http::assertNothingSent();
+        $this->postJson($rota, $dados + ['email'=>'outro','perfil'=>'estudante','tarefa_id'=>12])
+            ->assertOk()->assertExactJson(['data'=>['id'=>7]]);
+        Http::assertSent(fn(Request $r) => $r->method()==='POST' && $r->url()===self::API.'/remover'
+            && $r['perfil']==='professor' && $r['email']==='conta@example.test'
+            && $r['evento_id']===5 && $r['material_id']===7 && !isset($r['tarefa_id']));
+        $this->postJson($rota, $dados)->assertNotFound();
+        $this->postJson($rota, $dados)->assertConflict();
+        $this->postJson($rota, $dados)->assertStatus(503);
     }
 
     public function test_bloqueia_visitante_representacao_funcionario_e_troca_de_perfil(): void

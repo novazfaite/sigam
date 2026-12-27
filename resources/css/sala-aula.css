@@ -30,15 +30,26 @@
 .sala-recursos,[data-sala-mensagens] { overflow:auto; overscroll-behavior:contain; padding:1.35rem; }
 .sala-recursos { border-right:1px solid var(--siga-borda); }
 .sala-recursos nav { display:grid; gap:.4rem; margin:.9rem 0 1.1rem; padding-bottom:1.25rem; border-bottom:1px solid var(--siga-borda); }
-.sala-recursos nav button,.sala-recursos [data-sala-materiais] button {
+.sala-recursos nav button,.sala-descarregar {
     display:block; width:100%; font-size:.88rem; border-radius:.6rem; padding:.7rem .8rem; border:1px solid var(--siga-borda);
     color:var(--siga-tinta); text-align:left; font-weight:600;
 }
 .sala-recursos nav button[aria-pressed="true"] { color:var(--siga-verde); background:var(--sala-mensagem); border-color:var(--siga-verde); }
-.sala-recursos nav button:hover,.sala-recursos [data-sala-materiais] button:hover { border-color:var(--siga-verde); }
+.sala-recursos nav button:hover,.sala-descarregar:hover { border-color:var(--siga-verde); }
 .sala-recursos details,[data-sala-contexto],.sala-recursos nav p,[data-sala-materiais] > * { margin-top:.62rem; }
 .sala-recursos summary { font-weight:600; font-size:.88rem; color:var(--siga-verde); cursor:pointer; }
 .sala-recursos form { display:grid; margin-top:.8rem; gap:.7rem; padding:.78rem; border-radius:.65rem; background:var(--sala-painel); }
+.sala-material { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:.55rem; }
+.sala-descarregar { overflow-wrap:anywhere; }
+.sala-material form { grid-column:1/-1; margin-top:.35rem; border:1px solid var(--siga-borda); }
+.sala-acoes-material { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.sala-material .sala-acoes-material { justify-content:flex-end; }
+.sala-secundario,.sala-remover { padding:.56rem .65rem; font-size:.83rem; font-weight:600; border-radius:.5rem; }
+.sala-secundario { color:var(--siga-verde); }
+.sala-secundario:hover { background:var(--sala-mensagem); }
+.sala-remover { color:var(--agenda-erro,#a52824); border:1px solid currentColor; }
+.sala-remover[type=submit],.sala-remover:enabled:hover { background:#b32d2d; color:white; border-color:transparent; }
+.sala-material button:disabled { opacity:.65; cursor:wait; }
 .sala-recursos label { font-size:.83rem; font-weight:600; }
 .sala-recursos :is(input,textarea) { display:block; margin-top:.25rem; font-weight:400; width:100%; }
 .sala-recursos input[type=file] { font-size:.78rem; color:var(--siga-texto); }
@@ -59,6 +70,20 @@
 .sala-botao { width:fit-content; max-width:100%; padding:.6rem .85rem; font-size:.86rem; line-height:1.35; font-weight:650; color:var(--siga-base,white); background:var(--siga-verde); border-radius:.55rem; }
 .sala-botao:enabled:hover { filter:brightness(.91); }
 .sala-retorno:not(:empty) { color:var(--siga-texto); font-size:.79rem; padding:0 1.3rem .35rem; text-align:right; }
+.sala-ajuda { display:flex; align-items:center; gap:.55rem; margin:0 0 1rem; color:var(--siga-texto); font-size:.86rem; }
+.sala-ajuda svg { color:var(--siga-verde); flex:none; }
+.agenda-dica-turma .sala-dica { margin-top:.7rem; padding-top:.65rem; border-top:1px solid var(--siga-borda); font-weight:650; color:var(--siga-verde); }
+/* Na vista de lista, as camadas absolutas de foco do FullCalendar cobrem outras linhas. */
+.siga-calendario .fc-list-event:focus::before,
+.siga-calendario .fc-list-event:focus::after { content:none; }
+.siga-calendario .fc-list-event:focus-visible { outline:2px solid var(--siga-verde); outline-offset:-2px; }
+.siga-inicio .agenda-academica > dialog.sala-aula[data-preparacao] { width:min(38rem,95vw); height:fit-content; max-height:91dvh; }
+.sala-aula[data-preparacao] :is(.sala-movel,.sala-tarefas,[data-sala-canais],.sala-conversa) { display:none; }
+.sala-aula[data-preparacao] .sala-corpo { grid-template-columns:minmax(0,1fr); flex:auto; }
+.sala-aula[data-preparacao] .sala-recursos { border:0; }
+.sala-aula[data-preparacao] [data-sala-contexto] { margin-top:.3rem; }
+.sala-aula[data-preparacao] [data-sala-form="material"] { padding:1rem; border:1px dashed var(--siga-borda); gap:1rem; }
+.sala-aula[data-preparacao] .sala-retorno:not(:empty) { padding:0 1.35rem 1rem; color:var(--siga-verde); }
 @media(max-width:760px) {
     .siga-inicio .agenda-academica > dialog.sala-aula { width:100%; height:100dvh; border:0; border-radius:0; }
     .sala-topo { padding:.85rem 1rem; }

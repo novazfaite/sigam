@@ -170,6 +170,7 @@ Route::prefix('agenda/sala')->name('agenda.sala.')->controller(\App\Http\Control
     Route::post('mensagem', 'mensagem')->name('mensagem');
     Route::post('tarefa', 'tarefa')->name('tarefa');
     Route::post('material', 'material')->name('material');
+    Route::post('remover', 'remover')->name('remover');
     Route::get('descarregar', 'descarregar')->name('descarregar');
 });
 

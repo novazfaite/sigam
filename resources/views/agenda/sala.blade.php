@@ -6,6 +6,7 @@
     @if ($perfilAgenda === 'professor')
         data-tarefa="{{ route('agenda.sala.tarefa', $vistaSala) }}"
         data-material="{{ route('agenda.sala.material', $vistaSala) }}"
+        data-remover="{{ route('agenda.sala.remover', $vistaSala) }}"
     @endif>
     <header class="sala-topo">
         <div>
@@ -31,7 +32,7 @@
     </div>
     <div class="sala-corpo" data-sala-corpo hidden>
         <section id="sala-recursos" class="sala-recursos" aria-label="{{ __('Tarefas e materiais') }}">
-            <div class="sala-linha">
+            <div class="sala-linha sala-tarefas">
                 <h3>@include('partials.icone', ['icone'=>'pauta']) {{ __('Tarefas') }}</h3>
                 <span class="sala-numero" data-sala-total></span>
             </div>
@@ -55,8 +56,22 @@
                     <label>{{ __('Anexar PDF ou DOCX até 10 MB') }}
                         <input type="file" name="ficheiro" accept=".pdf,.docx" required>
                     </label>
-                    <button type="submit" class="sala-botao">{{ __('Partilhar ficheiro') }}</button>
+                    <div class="sala-acoes-material">
+                        <button type="submit" class="sala-botao">{{ __('Partilhar ficheiro') }}</button>
+                        <button type="reset" class="sala-secundario" data-sala-limpar hidden>{{ __('Limpar selecção') }}</button>
+                    </div>
                 </form>
+                <template data-sala-remocao>
+                    <button type="button" class="sala-remover" aria-expanded="false">{{ __('Remover') }}</button>
+                    <form data-sala-form="remover" method="post" hidden>
+                        <input type="hidden" name="material_id">
+                        <p></p>
+                        <div class="sala-acoes-material">
+                            <button type="button" class="sala-secundario">{{ __('Cancelar') }}</button>
+                            <button type="submit" class="sala-remover">{{ __('Sim, remover') }}</button>
+                        </div>
+                    </form>
+                </template>
             @endif
             <div data-sala-materiais></div>
         </section>

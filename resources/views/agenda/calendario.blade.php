@@ -46,7 +46,12 @@
             <h2>@include('partials.icone',['icone'=>'avancar']) {{ __('Próximo evento') }}</h2><div data-proximo>—</div>
         </div>
     </div>
-    <div class="siga-calendario"><div data-calendario aria-label="{{ __('Calendário de actividades') }}"></div></div>
+    <div class="siga-calendario">
+        @if ($perfilAgenda === 'professor' && \App\Support\SessaoPortal::propria(request()->session()))
+            <p class="sala-ajuda">@include('partials.icone', ['icone'=>'livro']) {{ __('Seleccione uma aula futura no calendário para preparar os materiais.') }}</p>
+        @endif
+        <div data-calendario aria-label="{{ __('Calendário de actividades') }}"></div>
+    </div>
     <section data-detalhe class="rounded-md border p-4" tabindex="-1" hidden>
         <h2 class="text-lg font-semibold"></h2><p></p>
     </section>

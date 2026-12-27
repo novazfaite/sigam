@@ -94,6 +94,8 @@ final class SalaAulaController extends Controller
             return $this->falha();
         }
         $resultado = Arr::only($sala, ['evento_id', 'titulo', 'disciplina', 'turma', 'sala', 'inicio', 'fim', 'aberta', 'mais']);
+        $resultado['preparacao'] = $dados['perfil'] === 'professor' && !$sala['aberta']
+            && ($sala['preparacao'] ?? false) === true;
         foreach ([
             'mensagens' => ['id', 'tarefa_id', 'autor', 'perfil', 'propria', 'texto', 'criado_em'],
             'tarefas' => ['id', 'titulo', 'texto', 'autor', 'criado_em'],
@@ -107,7 +109,13 @@ final class SalaAulaController extends Controller
                 if (!is_array($item) || empty($item['id'])) {
                     return $this->falha();
                 }
-                $resultado[$grupo][] = Arr::only($item, $campos);
+                $visivel = Arr::only($item, $campos);
+                if ($grupo === 'materiais') {
+                    $visivel['pode_remover'] = $dados['perfil'] === 'professor'
+                        && ($resultado['preparacao'] || $resultado['aberta'])
+                        && ($item['pode_remover'] ?? false) === true;
+                }
+                $resultado[$grupo][] = $visivel;
             }
         }
 
@@ -144,6 +152,12 @@ final class SalaAulaController extends Controller
 
         // A API verifica também a estrutura interna do documento antes da gravação.
         return $this->gravar('/material', $dados, [$nome, $bytes, self::TIPOS[$ext]]);
+    }
+
+    public function remover(Request $request): JsonResponse
+    {
+        $dados = $this->dados($request, ['material_id' => 'required|integer|min:1'], true);
+        return $this->gravar('/remover', $dados);
     }
 
     public function descarregar(Request $request): Response|JsonResponse
@@ -200,7 +214,10 @@ final class SalaAulaController extends Controller
         if ($item instanceof JsonResponse) {
             return $item;
         }
-        return empty($item['id']) ? $this->falha() : response()->json(['data' => ['id' => $item['id']]], 200, self::CABECALHOS);
+        if (empty($item['id']) || ($rota === '/remover' && (string) $item['id'] !== (string) $dados['material_id'])) {
+            return $this->falha();
+        }
+        return response()->json(['data' => ['id' => $item['id']]], 200, self::CABECALHOS);
     }
 
     private function enviar(string $rota, array $dados, ?array $material = null): array|JsonResponse
