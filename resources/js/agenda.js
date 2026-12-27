@@ -7,7 +7,7 @@ import { iniciarSalaAula } from './sala-aula.js';
 import { iniciarGoogleAgenda } from './agenda-google.js';
 import { iniciarPainelFuncionario } from './agenda-funcionario.js';
 import { iniciarGraficos } from './agenda-graficos.js';
-import { diaIso, diasDepois, normalizar, incluirEventosLocais, pedidosAgenda, avisoAgenda } from './agenda-eventos.js';
+import { diaIso, diasDepois, criarNormalizadorAgenda, incluirEventosLocais, pedidosAgenda, avisoAgenda } from './agenda-eventos.js';
 import { Calendar } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import timeGridPlugin from '@fullcalendar/timegrid';
@@ -71,19 +71,81 @@ function detalhes(evento) {
     const hora = evento.allDay ? formatarDia.format(new Date(evento.start)) :
         formatarData.format(new Date(evento.start)) + (evento.fim_tecnico ? ' · duração não registada' : (evento.end ? ' – ' + formatarData.format(new Date(evento.end)) : ''));
     return [hora, evento.disciplina, evento.turma, evento.curso,
+        evento.frequencia ? 'Ano de frequência ' + evento.frequencia : '', evento.periodo,
         evento.sala ? 'Sala ' + evento.sala : '', evento.estado, evento.description].filter(Boolean).join(' · ');
 }
 
-function apresentarEvento(elemento, eventos, vazio, sala = null) {
+// Uma só ficha fora das áreas com scroll do FullCalendar. Não intercepta o clique que abre a aula.
+function dicasDeTurma() {
+    const ficha = document.createElement('aside');
+    ficha.id = 'agenda-dica-turma';
+    ficha.className = 'agenda-dica-turma';
+    ficha.setAttribute('role', 'tooltip');
+    ficha.hidden = true;
+    document.body.append(ficha);
+    let origem;
+    function fechar() {
+        if (!origem) return;
+        origem.removeAttribute('aria-describedby');
+        origem = null;
+        ficha.hidden = true;
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+    document.addEventListener('scroll', fechar, true);
+    window.addEventListener('resize', fechar);
+    function associar(el, evento) {
+        if (!['Aula', 'Teste', 'Exame'].includes(evento.tipo) || !(evento.turma || evento.codigo_turma)) return;
+        const ano = String(evento.frequencia ?? '').trim();
+        const linhas = [
+            ['Turma', evento.turma], ['Curso', evento.curso],
+            ['Ano de frequência', /^\d+$/.test(ano) ? ano + '.º ano' : ano],
+            ['Período', evento.periodo], ['Sala', evento.sala],
+        ];
+        el.removeAttribute('title');
+        if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+        function mostrar() {
+            if (origem === el) return;
+            fechar();
+            origem = el;
+            const cabecalho = document.createElement('strong');
+            cabecalho.textContent = evento.codigo_turma ? 'Turma ' + evento.codigo_turma : 'Dados da turma';
+            const dl = document.createElement('dl');
+            for (const [rotulo, valor] of linhas) {
+                const dt = document.createElement('dt'), dd = document.createElement('dd');
+                dt.textContent = rotulo;
+                dd.textContent = String(valor ?? '').trim() || 'Por indicar';
+                dl.append(dt, dd);
+            }
+            ficha.replaceChildren(cabecalho, dl);
+            ficha.hidden = false;
+            el.setAttribute('aria-describedby', ficha.id);
+            const alvo = el.getBoundingClientRect(), caixa = ficha.getBoundingClientRect();
+            const x = alvo.left + (alvo.width - caixa.width) / 2;
+            const y = alvo.bottom + 10 + caixa.height <= innerHeight ? alvo.bottom + 10 : alvo.top - caixa.height - 10;
+            ficha.style.left = Math.max(8, Math.min(x, innerWidth - caixa.width - 8)) + 'px';
+            ficha.style.top = Math.max(8, Math.min(y, innerHeight - caixa.height - 8)) + 'px';
+        }
+        el.addEventListener('mouseenter', mostrar);
+        el.addEventListener('focusin', mostrar);
+        for (const tipo of ['mouseleave', 'focusout', 'click']) {
+            el.addEventListener(tipo, () => { if (origem === el) fechar(); });
+        }
+    }
+    return { associar, remover: el => { if (el.contains(origem ?? null)) fechar(); } };
+}
+
+function apresentarEvento(elemento, eventos, vazio, sala = null, dicas = null) {
     const textos = eventos.map(evento => evento.title + ' — ' + detalhes(evento));
     const assinatura = JSON.stringify([textos, eventos.map(e => e.id)]);
     if (elemento.dataset.conteudo === assinatura) return;
     elemento.dataset.conteudo = assinatura;
+    dicas?.remover(elemento);
     elemento.replaceChildren();
     for (const [i, texto] of (textos.length ? textos : [vazio]).entries()) {
         const p = document.createElement('p');
         p.textContent = texto;
         elemento.append(p);
+        if (eventos[i]) dicas?.associar(p, eventos[i]);
         if (sala && eventos[i]) sala.botao(elemento, eventos[i]);
     }
 }
@@ -135,7 +197,8 @@ function iniciarAgenda(agenda) {
     const instanteActual = () => new Date(Date.now() + desvioServidor);
     const agora = () => new Date(horaLocal(instanteActual()));
     const sala = iniciarSalaAula(agenda, agora);
-    const normalizarLista = dados => dados.map(e => normalizar(e, horaLocal, agenda.dataset.perfil)).filter(Boolean);
+    const dicas = agenda.dataset.perfil === 'professor' ? dicasDeTurma() : null;
+    const normalizarLista = criarNormalizadorAgenda(horaLocal, agenda.dataset.perfil);
     const anteriores = normalizarLista(JSON.parse(campo('legado').textContent));
     const legado = anteriores.filter(e => e.origem !== 'alerta_docente');
     const alertasDocente = anteriores.filter(e => e.origem === 'alerta_docente');
@@ -161,8 +224,8 @@ function iniciarAgenda(agenda) {
             instante < (e.end ? Date.parse(e.end) : Date.parse(e.start) + (e.allDay ? 86400000 : 0)));
         const proximos = eventos.filter(e => Date.parse(e.start) > instante);
         const primeiro = proximos[0]?.start;
-        apresentarEvento(campo('actual'), activos, carregado ? 'Nenhum evento a decorrer.' : '—', sala);
-        apresentarEvento(campo('proximo'), proximos.filter(e => e.start === primeiro), carregado ? 'Sem evento anunciado nos próximos 90 dias.' : '—');
+        apresentarEvento(campo('actual'), activos, carregado ? 'Nenhum evento a decorrer.' : '—', sala, dicas);
+        apresentarEvento(campo('proximo'), proximos.filter(e => e.start === primeiro), carregado ? 'Sem evento anunciado nos próximos 90 dias.' : '—', null, dicas);
     }
     const funcionario = agenda.dataset.perfil === 'funcionario'
         ? iniciarPainelFuncionario(agenda, () => resumo(), horaLocal, formatarData)
@@ -197,9 +260,8 @@ function iniciarAgenda(agenda) {
             const servidor = Date.parse(r.agora);
             if (Number.isFinite(servidor)) desvioServidor = servidor - Date.now();
             referencia = normalizarLista(r.eventos || []);
-            for (const adicional of [r.actual, r.proximo]) {
-                const evento = normalizar(adicional, horaLocal, agenda.dataset.perfil);
-                if (evento && !referencia.some(e => e.id === evento.id && e.start === evento.start)) referencia.push(evento);
+            for (const evento of normalizarLista([r.actual, r.proximo])) {
+                if (!referencia.some(e => e.id === evento.id && e.start === evento.start)) referencia.push(evento);
             }
             carregado = true;
             mostrarIndicadores(r.indicadores);
@@ -299,7 +361,9 @@ function iniciarAgenda(agenda) {
             const descricao = event.title + ' · ' + detalhes({...event.extendedProps, start:event.start,end:event.end,allDay:event.allDay});
             el.title = descricao;
             el.setAttribute('aria-label', descricao);
+            if (event.source?.id === 'instituicao') dicas?.associar(el, event.extendedProps);
         },
+        eventWillUnmount({el}) { dicas?.remover(el); },
         eventClick({event}) {
             const painel = campo('detalhe');
             if (event.source?.id === 'anuncios') painel.dataset.anuncioId = event.id;

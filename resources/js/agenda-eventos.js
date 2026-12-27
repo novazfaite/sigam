@@ -15,7 +15,7 @@ export function normalizar(evento, horaLocal, perfil = '') {
     const tipo = String(evento.tipo || '').trim() || 'Actividade';
     const titulo = String(evento.title).trim();
     const jaIdentificado = titulo.toLocaleLowerCase().startsWith(tipo.toLocaleLowerCase() + ' ');
-    const cores = { Aula:'#185d71', Teste:'#855014', Exame:'#673985' };
+    const cores = { Teste:'#855014', Exame:'#673985' };
     const cor = cores[tipo];
     const inicio = allDay ? start.slice(0,10) : start;
     const fim = allDay ? (end && end.slice(0,10) > inicio ? end.slice(0,10) : diasDepois(inicio,1)) : end;
@@ -27,6 +27,42 @@ export function normalizar(evento, horaLocal, perfil = '') {
         .filter(Boolean).join(' · ') : assunto;
     return { ...evento, ...(cor ? {color:cor, textColor:'#fff'} : {}), tipo, title,
         id: evento.id == null ? undefined : String(evento.id), start:inicio, end:fim, allDay };
+}
+
+// Tons com contraste para texto branco nos dois temas.
+const paletaAulas = [
+    '#2967cf', '#c44b14', '#00816a', '#9050c4', '#c53271', '#00799d',
+    '#906900', '#577916', '#6256ca', '#bd4242', '#1975ad', '#9d5087',
+];
+
+function chaveAula(evento) {
+    // O código de turma pode repetir-se em anos de frequência diferentes.
+    const limpar = valor => String(valor ?? '').normalize().trim().replace(/\s+/g, ' ').toUpperCase();
+    return JSON.stringify([
+        limpar(evento.disciplina) || limpar(evento.title),
+        limpar(evento.codigo_turma) || limpar(evento.turma),
+        limpar(evento.curso), limpar(evento.frequencia), limpar(evento.periodo),
+    ]);
+}
+
+export function criarNormalizadorAgenda(horaLocal, perfil) {
+    // A mesma agenda mantém as cores quando se muda de semana ou de vista.
+    const cores = new Map();
+    return dados => {
+        const eventos = dados.map(e => normalizar(e, horaLocal, perfil)).filter(Boolean);
+        const aulas = eventos.filter(e => e.tipo === 'Aula').map(e => [e, chaveAula(e)]);
+        const novas = new Set(aulas.map(([, chave]) => chave).filter(chave => !cores.has(chave)));
+        for (const chave of [...novas].sort()) {
+            const i = cores.size;
+            // Depois da paleta inicial, distribuir os tons pelo círculo cromático.
+            cores.set(chave, paletaAulas[i] ?? 'hsl(' + (i * 137.508 % 360).toFixed(2) + ', 68%, 28%)');
+        }
+        for (const [evento, chave] of aulas) {
+            const cor = cores.get(chave);
+            Object.assign(evento, { color:cor, backgroundColor:cor, borderColor:cor, textColor:'#fff' });
+        }
+        return eventos;
+    };
 }
 
 export function incluirEventosLocais(locais, oficiais) {

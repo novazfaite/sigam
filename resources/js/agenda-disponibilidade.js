@@ -7,10 +7,11 @@ export function janelaDeResposta(periodo, agora) {
     return agora < inicio ? 'agendada' : 'aberta';
 }
 
-export function resumoRegra({ turma, disciplina, minutos, minimo, maximo }) {
+export function resumoRegra({ turma, codigo_turma, disciplina, minutos, minimo, maximo }) {
     const aulas = minimo === maximo ? String(minimo) : minimo + ' a ' + maximo;
     const carga = [Math.floor(minutos / 60) ? Math.floor(minutos / 60) + ' h' : '', minutos % 60 ? minutos % 60 + ' min' : ''].filter(Boolean);
-    return [turma, disciplina, aulas + (maximo === 1 ? ' aula' : ' aulas') + ' por semana', carga.join(' ')].join(' · ');
+    const codigo = String(codigo_turma ?? '').trim();
+    return [codigo ? codigo + ' · ' + turma : turma, disciplina, aulas + (maximo === 1 ? ' aula' : ' aulas') + ' por semana', carga.join(' ')].join(' · ');
 }
 
 function criar(tipo, classe, texto) {

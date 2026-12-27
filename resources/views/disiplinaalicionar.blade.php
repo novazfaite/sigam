@@ -81,12 +81,18 @@
         <span class="siga-estado">{{ __('Atribuições activas') }} <strong>{{ count($disciplinas ?? []) }}</strong></span>
     </div>
     @if (!empty($disciplinas))
+        @if (!empty($codigosIndisponiveis))
+            <p class="siga-aviso-codigos" role="status">
+                {{ __('Não foi possível consultar todos os códigos de turma. Pode abrir as pautas pelo nome, ano e período.') }}
+                <a href="{{ route('disciplina_a_licionar') }}">{{ __('Tentar novamente') }}</a>
+            </p>
+        @endif
         <section class="siga-lista" data-lista-docente aria-label="{{ __('Disciplinas e turmas activas') }}">
             <div class="siga-barra-lista">
                 <label class="siga-busca">
                     @include('partials.icone', ['icone'=>'pesquisa'])
                     <span class="sr-only">{{ __('Pesquisar disciplinas ou turmas') }}</span>
-                    <input type="search" data-pesquisar placeholder="{{ __('Pesquisar disciplina ou turma') }}">
+                    <input type="search" data-pesquisar placeholder="{{ __('Pesquisar disciplina, turma ou código') }}">
                 </label>
                 <label>{{ __('Ano académico') }}
                     <select data-ano>
@@ -107,7 +113,7 @@
             <table id="search-table" class="siga-disciplinas">
                 <thead>
                     <tr>
-                        @foreach (['disciplina'=>'Disciplina','turma'=>'Turma','ano'=>'Ano académico','semestre'=>'Módulo / semestre','periodo'=>'Período'] as $campo => $titulo)
+                        @foreach (['disciplina'=>'Disciplina','codigo'=>'Cód. turma','turma'=>'Turma','ano'=>'Ano académico','semestre'=>'Módulo / semestre','periodo'=>'Período'] as $campo => $titulo)
                             <th scope="col"><button type="button" data-coluna="{{ $campo }}">{{ __($titulo) }}</button></th>
                         @endforeach
                         <th scope="col"><span class="sr-only">{{ __('Acesso à turma') }}</span></th>
@@ -121,14 +127,21 @@
                             $link = rtrim(config('constants.URL_BASE_Home'), '/').'/professor/turma_professor/'.implode('/', $partes);
                         @endphp
                         <tr data-ano="{{ $disciplina['aacdemico'] }}" data-disciplina="{{ $disciplina['Disciplina'] }}"
-                            data-turma="{{ $disciplina['Turma'] }}" data-periodo="{{ $disciplina['Periodo'] }}"
+                            data-codigo="{{ $disciplina['codigo_turma'] ?? '' }}" data-turma="{{ $disciplina['Turma'] }}" data-periodo="{{ $disciplina['Periodo'] }}"
                             data-semestre="{{ $disciplina['Semestre'] }}">
                             <th scope="row">{{ $disciplina['Disciplina'] }}</th>
+                            <td data-legenda="{{ __('Cód. turma') }}">
+                                @if (($disciplina['codigo_turma'] ?? '') !== '')
+                                    <strong class="siga-codigo-turma"><span class="sr-only">{{ __('Código') }} </span>{{ $disciplina['codigo_turma'] }}</strong>
+                                @else
+                                    <small title="{{ __('Confirme a turma pelo nome, ano académico, edição e período.') }}">{{ !empty($codigosIndisponiveis) ? __('Indisponível') : __('Por confirmar') }}</small>
+                                @endif
+                            </td>
                             <td data-legenda="{{ __('Turma') }}"><a class="siga-turma-link" href="{{ $link }}">{{ $disciplina['Turma'] }}</a></td>
                             <td data-legenda="{{ __('Ano académico') }}">{{ $disciplina['aacdemico'] }}<small>{{ __('Edição') }} {{ $disciplina['edicao'] }}</small></td>
                             <td data-legenda="{{ __('Módulo / semestre') }}">{{ $disciplina['Semestre'] }}<small>{{ $disciplina['Frequencia'] }}</small></td>
                             <td data-legenda="{{ __('Período') }}">{{ $disciplina['Periodo'] }}</td>
-                            <td><a class="siga-ver-turma" href="{{ $link }}" aria-label="{{ __('Abrir turma') }} {{ $disciplina['Turma'] }} · {{ $disciplina['Disciplina'] }}">
+                            <td><a class="siga-ver-turma" href="{{ $link }}" aria-label="{{ __('Abrir turma') }} {{ $disciplina['codigo_turma'] ?? '' }} {{ $disciplina['Turma'] }} · {{ $disciplina['Disciplina'] }}">
                                 {{ __('Abrir') }} @include('partials.icone', ['icone'=>'avancar'])
                             </a></td>
                         </tr>

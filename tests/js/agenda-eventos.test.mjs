@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizar, incluirEventosLocais, pedidosAgenda, avisoAgenda } from '../../resources/js/agenda-eventos.js';
+import { normalizar, criarNormalizadorAgenda, incluirEventosLocais, pedidosAgenda, avisoAgenda } from '../../resources/js/agenda-eventos.js';
 
 const hora = x => x || null;
 
@@ -13,6 +13,40 @@ test('o docente distingue a turma pelo código, com o nome como alternativa', ()
     assert.equal(normalizar({...ev,tipo:'Exame'},hora,'professor').title,'Exame · Turma 00123 · Física');
 });
 const base = { title:'Álgebra aplicada', start:'2026-12-22T10:00:00Z', end:'2026-12-22T11:00:00Z' };
+
+test('a cor identifica a disciplina e a turma, mesmo noutra semana, sala ou ordem de leitura', () => {
+    const lista = criarNormalizadorAgenda(hora, 'professor');
+    const aula = {...base, tipo:'Aula', id:'agenda-1', disciplina:'Álgebra', codigo_turma:'00123', frequencia:'1º', sala:'112'};
+    const dados = [aula, {...aula, codigo_turma:'123'}, {...aula, disciplina:'Física'}, {...aula, frequencia:'2º'}];
+    const eventos = lista(dados);
+    const cores = eventos.map(e => e.color);
+    assert.equal(new Set(cores).size, 4);
+    assert.deepEqual(criarNormalizadorAgenda(hora, 'professor')([...dados].reverse()).map(e => e.color), [...cores].reverse());
+    const [outra] = lista([{...aula, id:'agenda-9', start:'2027-01-04T08:00:00Z', end:'2027-01-04T08:45:00Z',
+        disciplina:'  álGEBRA '.normalize('NFD'), sala:'116', title:'Outra ocorrência'}]);
+    assert.equal(outra.backgroundColor, cores[0]);
+    assert.equal(outra.borderColor, cores[0]);
+    assert.equal(outra.textColor, '#fff');
+    assert.equal(aula.color, undefined);
+});
+
+test('sem código, usa a turma e o título disponíveis e preserva as outras actividades', () => {
+    const lista = criarNormalizadorAgenda(hora, 'estudante');
+    const aula = {...base, tipo:'Aula', turma:'LEC 1'};
+    const dados = [aula, {...aula, turma:'LEC 2'}, {...aula, title:'Física'}, {...aula, turma:'lec  1'}];
+    const [a,b,c,d] = lista(dados);
+    assert.equal(new Set([a.color,b.color,c.color]).size, 3);
+    assert.equal(a.color, d.color);
+    const outros = [{...base, tipo:'Teste'}, {...base, tipo:'Exame'}, {...base, tipo:'Aniversário'},
+        {...base, tipo:'Pessoal', color:'#135790'}];
+    assert.deepEqual(lista([null, ...outros]), outros.map(e => normalizar(e,hora,'estudante')));
+});
+
+test('as cores continuam distintas quando se esgota a paleta inicial', () => {
+    const aulas = Array.from({length:40}, (_, i) => ({...base, tipo:'Aula', codigo_turma:String(i)}));
+    const eventos = criarNormalizadorAgenda(hora,'professor')(aulas);
+    assert.equal(new Set(eventos.map(e => e.color)).size, aulas.length);
+});
 
 test('distingue aula, teste e exame nos títulos usados no calendário, detalhe e marcadores', () => {
     for (const [tipo, title] of [['Aula','Álgebra aplicada'],['Teste','Cálculo integral'],['Exame','Cálculo integral']]) {

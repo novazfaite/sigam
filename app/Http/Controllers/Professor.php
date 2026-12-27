@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Classes\PDF;
+use App\Support\AgendaEndpoint;
+use Illuminate\Http\Client\ConnectionException;
 use App\Classes\Tools;
 use Exception;
 use Illuminate\Http\Request;
@@ -69,10 +71,80 @@ class Professor extends Controller
             $disciplinas[] = $linha;
         }
 
+        // Cruzar pela atribuição, nunca pelo nome da turma ou pela posição na lista.
+        $codigosIndisponiveis = false;
+        if ($disciplinas) {
+            $codigos = $this->codigosDasTurmas($email);
+            foreach ($disciplinas as $i => $linha) {
+                $id = strtoupper(trim((string) $linha['dli_id']));
+                $codigo = $codigos[$id] ?? self::codigoDaAtribuicao($linha);
+                $disciplinas[$i]['codigo_turma'] = $codigo;
+                if ($codigo === '' && $codigos === null) {
+                    $codigosIndisponiveis = true;
+                }
+            }
+        }
         $title = '';
         $locale = App::getLocale();
 
-        return view('disiplinaalicionar', compact('title', 'locale', 'disciplinas'));
+        return view('disiplinaalicionar', compact('title', 'locale', 'disciplinas', 'codigosIndisponiveis'));
+    }
+
+    private static function codigoDaAtribuicao(array $linha): string
+    {
+        // As versões da API de notas usam nomes diferentes para o mesmo campo.
+        foreach ($linha as $campo => $valor) {
+            $nome = strtolower(str_replace(['_', ' '], '', (string) $campo));
+            if (!in_array($nome, ['codigoturma', 'turcodigo', 'turmacodigo', 'codturma'], true)
+                || (!is_string($valor) && !is_int($valor))) {
+                continue;
+            }
+            $codigo = trim((string) $valor);
+            if ($codigo !== '' && stripos($codigo, 'System.Data.DataRowView') === false) {
+                return $codigo;
+            }
+        }
+        return '';
+    }
+
+    private function codigosDasTurmas(string $email): ?array
+    {
+        $url = AgendaEndpoint::url(config('services.agenda.url'));
+        $token = (string) config('services.agenda.token');
+        if (!$url || trim($token) === '') {
+            return null;
+        }
+        try {
+            $resposta = Http::acceptJson()->asJson()->withToken($token)->withoutRedirecting()
+                ->connectTimeout(AgendaEndpoint::LIGACAO_SEGUNDOS)->timeout(15)->post($url.'/agenda/codigos-turmas', [
+                    'email' => $email, 'perfil' => 'professor',
+                ]);
+        } catch (ConnectionException) {
+            // Não registar o e-mail, o token ou a resposta da instituição.
+            logger()->warning('Agenda: falha de ligação ao consultar os códigos de turma.');
+            return null;
+        }
+        $linhas = $resposta->json('data');
+        if (!$resposta->successful() || $resposta->json('status') !== true || !is_array($linhas)) {
+            logger()->warning('Agenda: códigos de turma indisponíveis.', ['http' => $resposta->status()]);
+            return null;
+        }
+        $codigos = [];
+        foreach ($linhas as $linha) {
+            if (!is_array($linha)) {
+                continue;
+            }
+            $linha = array_change_key_case($linha);
+            if (!is_scalar($linha['dli_id'] ?? null)) {
+                continue;
+            }
+            $id = strtoupper(trim((string) $linha['dli_id']));
+            $codigo = self::codigoDaAtribuicao($linha);
+            if ($id !== '' && $codigo !== '') {
+                $codigos[$id] = isset($codigos[$id]) && $codigos[$id] !== $codigo ? '' : $codigo;
+            }
+        }
+        return $codigos;
     }
 
 

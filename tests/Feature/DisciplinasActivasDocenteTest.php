@@ -16,6 +16,7 @@ class DisciplinasActivasDocenteTest extends TestCase
     {
         parent::setUp();
         config([
+            'services.agenda.token' => '',
             'database.default' => 'sqlite',
             'database.connections.sqlite.database' => ':memory:',
             'database.connections.sqlite.url' => null,
@@ -70,6 +71,47 @@ class DisciplinasActivasDocenteTest extends TestCase
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $pedido) => $pedido->url() === self::API
             && $pedido->data() === ['email' => Tools::aesEncriptar('docente@example.test')]);
+    }
+
+    public function test_codigo_por_atribuicao_e_nome_se_ambiguo_ou_agenda_indisponivel(): void
+    {
+        config(['services.agenda.url'=>'https://api.example.test/api','services.agenda.token'=>'teste']);
+        $url = 'https://api.example.test/api/agenda/codigos-turmas';
+        $linhas = [$this->linha('a',1), array_replace($this->linha('b',1),['Turma'=>'Turma a']),
+            $this->linha('c',1), $this->linha('inactiva',0)];
+        Http::fake([
+            self::API => Http::response(['status'=>true,'data'=>$linhas]),
+            $url => Http::sequence()->push(['status'=>true,'data'=>[
+                ['dli_id'=>'b','codigo_turma'=>'002'], ['dli_id'=>'a','codigo_turma'=>'00109260'],
+                ['dli_id'=>'inactiva','codigo_turma'=>'NUNCA'],
+            ]])->push([],503),
+        ]);
+        $this->withSession($this->docente())->get(self::URL.'?email=outro@example.test')
+            ->assertOk()->assertSee('data-coluna="codigo"', false)
+            ->assertSeeTextInOrder(['Análise a','00109260','Turma a','Análise b','002','Turma a','Por confirmar','Turma c'])
+            ->assertDontSeeText('NUNCA')->assertViewHas('disciplinas',fn ($l) => array_column($l,'codigo_turma') === ['00109260','002','']);
+        Http::assertSentCount(2);
+        Http::assertSent(fn (Request $r) => $r->url()===$url && $r->hasHeader('Authorization','Bearer teste')
+            && $r->data()===['email'=>'docente@example.test','perfil'=>'professor']);
+        $this->get(self::URL)->assertOk()->assertSeeText('Turma a')->assertDontSeeText('00109260')
+            ->assertSeeText('Tentar novamente')->assertSeeText('Indisponível');
+    }
+
+    public function test_lista_com_resposta_parcial_codigos_antigos_e_turmas_homonimas(): void
+    {
+        config(['services.agenda.url'=>'https://api.example.test/api','services.agenda.token'=>'teste']);
+        $linhas = [$this->linha('a',1), $this->linha('b',1)+['tur_codigo'=>' 00112 '],
+            $this->linha('c',1)+['CodigoTUrma'=>'00113'], $this->linha('d',1)+['tur_id'=>'matricula']];
+        Http::fake([
+            self::API => Http::response(['status'=>true,'data'=>$linhas]),
+            'https://api.example.test/api/agenda/codigos-turmas'=>Http::response(['status'=>true,'data'=>[
+                ['DLI_ID'=>' A  ','CODIGO_TURMA'=>'00111'], ['dli_id'=>'d','codigo_turma'=>'00114'],
+                ['dli_id'=>'d','codigo_turma'=>'00115'],
+            ]]),
+        ]);
+        $this->withSession($this->docente())->get(self::URL)->assertOk()
+            ->assertViewHas('disciplinas',fn ($l) => array_column($l,'codigo_turma') === ['00111','00112','00113',''])
+            ->assertDontSeeText('matricula')->assertDontSeeText('Tentar novamente');
     }
 
     public function test_lista_vazia_sem_atribuicoes_activas_ou_sem_dados_na_api_legada(): void
