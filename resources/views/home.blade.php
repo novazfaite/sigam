@@ -18,7 +18,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -33,7 +33,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="errorModal">Fechar</button>
+                            data-modal-hide="errorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -55,7 +55,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar modal</span>
+                        <span class="sr-only">{{ __('Fechar modal') }}</span>
                     </button>
                     <div class="w-12 h-12 rounded-full bg-green-100  p-2 flex items-center justify-center mx-auto mb-3.5">
                         <svg aria-hidden="true" class="w-8 h-8 text-green-500 " fill="currentColor" viewBox="0 0 20 20"
@@ -64,12 +64,12 @@
                                 d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Success</span>
+                        <span class="sr-only">{{ __('Sucesso') }}</span>
                     </div>
                     <p class="mb-4 text-lg font-semibold text-gray-900 ">{{ session('success') }}</p>
                     <button data-modal-toggle="successModal" type="button"
                         class="py-2 px-3 text-sm font-medium text-center text-white rounded-lg bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:outline-none focus:ring-cyan-300 ">
-                        Continuar
+                        {{ __('Continuar') }}
                     </button>
                 </div>
             </div>
@@ -87,7 +87,7 @@
                         <path
                             d="M96 128a128 128 0 1 1 256 0A128 128 0 1 1 96 128zM0 482.3C0 383.8 79.8 304 178.3 304l91.4 0C368.2 304 448 383.8 448 482.3c0 16.4-13.3 29.7-29.7 29.7L29.7 512C13.3 512 0 498.7 0 482.3zM609.3 512l-137.8 0c5.4-9.4 8.6-20.3 8.6-32l0-8c0-60.7-27.1-115.2-69.8-151.8c2.4-.1 4.7-.2 7.1-.2l61.4 0C567.8 320 640 392.2 640 481.3c0 17-13.8 30.7-30.7 30.7zM432 256c-31 0-59-12.6-79.3-32.9C372.4 196.5 384 163.6 384 128c0-26.8-6.6-52.1-18.3-74.3C384.3 40.1 406.8 32 432 32c61.9 0 112 50.1 112 112s-50.1 112-112 112z" />
                     </svg>
-                    <span class="sr-only">Info</span>
+                    <span class="sr-only">{{ __('Informação') }}</span>
                     <h3 class="text-lg font-medium">{{ __('Convide amigos e ganhe bónus!') }}</h3>
                 </div>
                 <div class="mt-2 mb-4 text-sm">
@@ -105,7 +105,7 @@
                     </button>
                     <button type="button"
                         class="text-cyan-800 bg-transparent border border-cyan-800 hover:bg-cyan-900 hover:text-white focus:ring-4 focus:outline-none focus:ring-cyan-200 font-medium rounded-lg text-xs px-3 py-1.5 text-center dark:hover:bg-cyan-600 dark:border-cyan-600 dark:text-cyan-400 dark:hover:text-white dark:focus:ring-cyan-800"
-                        data-dismiss-target="#invite-banner" aria-label="Close">
+                        data-dismiss-target="#invite-banner" aria-label="{{ __('Fechar') }}">
                         {{ __('Dispensar') }}
                     </button>
                 </div>

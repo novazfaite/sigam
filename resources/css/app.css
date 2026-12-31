@@ -10,6 +10,7 @@
 @import './sala-aula.css';
 @import './historico-aulas.css';
 @import './carregamento.css';
+@import './atendimento.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

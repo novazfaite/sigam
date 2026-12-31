@@ -100,3 +100,37 @@
 @media(max-height:510px) {
     .sala-corpo { min-height:20rem; }
 }
+
+/* O sumário só aparece no perfil docente, depois de terminar a aula. */
+.sala-topo button[data-sala-sumario] { background:var(--siga-verde); width:auto; height:auto; padding:.4rem .75rem; }
+.siga-inicio .agenda-academica > dialog.sala-sumario {
+    position:fixed; inset:0; margin:auto; padding:0; overflow:auto; overscroll-behavior:contain;
+    width:min(40rem,95vw); max-height:93dvh; color:var(--siga-tinta); background:var(--siga-superficie,#fff);
+    border:1px solid var(--siga-borda); border-radius:1rem; font-size:.93rem; overflow-wrap:anywhere;
+    --sala-painel:var(--siga-base,#f5f9fb);
+}
+.sala-sumario::backdrop { background:#071825b0; backdrop-filter:blur(3px); }
+.sumario-conteudo,.sala-sumario fieldset,.sala-sumario form { display:grid; gap:1rem; min-width:0; }
+.sumario-conteudo { padding:1.25rem; }
+.sumario-estado,.sumario-nota { font-size:.88rem; padding:.8rem 1rem; border-radius:.58rem; }
+.sumario-estado { color:var(--siga-verde); background:var(--siga-realce,#dcf5f0); font-weight:600; }
+.sumario-nota { white-space:pre-wrap; background:var(--sala-painel); border-left:3px solid var(--siga-verde); }
+.sumario-tempo { display:grid; grid-template-columns:1.35fr 1fr; gap:1rem; }
+.sala-sumario label { display:grid; gap:.32rem; font-weight:600; font-size:.86rem; }
+.sala-sumario :is(select,input,textarea) {
+    padding:.58rem .76rem; width:100%; min-width:0; resize:vertical; color:var(--siga-tinta);
+    background:var(--sala-painel); border:1px solid var(--siga-borda); border-radius:.5rem; font-size:.94rem; font-weight:400;
+}
+.sala-sumario :is(select,input,textarea):disabled { opacity:1; -webkit-text-fill-color:currentColor; }
+.sumario-minutos,.sumario-enviar,.sumario-erro { display:flex; gap:.8rem; align-items:center; }
+.sumario-minutos input { max-width:6rem; }
+.sumario-minutos input:read-only { background:transparent; }
+.sumario-enviar { flex-wrap:wrap; border-top:1px solid var(--siga-borda); padding-top:1rem; }
+.sumario-enviar p { flex:1 1 15rem; font-size:.86rem; color:var(--siga-texto); }
+.sumario-enviar button:disabled { opacity:.6; }
+.sumario-erro { flex-wrap:wrap; font-size:.86rem; color:var(--agenda-erro,#9b3027); }
+@media(max-width:550px) {
+    .sumario-tempo { grid-template-columns:1fr; }
+    .sumario-enviar button { width:100%; justify-content:center; }
+    .sumario-conteudo { padding:1rem; }
+}

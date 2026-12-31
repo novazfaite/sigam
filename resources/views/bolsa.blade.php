@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', '- Minha bolsa')
+@section('title', '- '.__('Minha bolsa'))
 @section('content')
     <!-- Breadcrumb -->
     <nav class="py-4 px-6 md:py-4 bg-gray-50 border-b border-gray-200 dark:bg-gray-800 dark:border-gray-700"
@@ -46,7 +47,7 @@
             <table id="search-table" class="w-full text-left">
                 <thead>
                     <tr class="text-gray-900 border-b text-sm md:text-base dark:text-white text-nowrap">
-                        <th class="uppercase font-medium px-4 py-2">N/O</th>
+                        <th class="uppercase font-medium px-4 py-2">{{ __('N/O') }}</th>
                         <th class="uppercase font-medium px-4 py-2">{{ __('Descrição') }}</th>
                         <th class="uppercase font-medium px-4 py-2">{{ __('Quantidade') }}</th>
                         <th class="uppercase font-medium px-4 py-2">{{ __('Preço por unidade') }}</th>
@@ -64,7 +65,7 @@
                             class="even:bg-gray-50 odd:bg-white hover:bg-slate-100 dark:even:bg-gray-800 dark:odd:bg-gray-900 dark:hover:bg-gray-700">
                             <td class="px-4 py-3 text-gray-700 ">
                                 {{ str_pad($numRow, 2, '0', STR_PAD_LEFT) }}</td>
-                            <td class="px-4 py-3 text-gray-700 ">{{$bolsa['descricao']}}</td>
+                            <td class="px-4 py-3 text-gray-700 ">{{ TextoAcademico::campo($bolsa, 'descricao') }}</td>
                             <td class="px-4 py-3  text-gray-700 ">{{$bolsa['quantidade']}}</td>
                             <td class="px-4 py-3 text-gray-700 ">{{ $bolsa['p_unitario'] }}</td>
                             <td class="px-4 py-3 text-gray-700 ">{{ $bolsa['iva'] }}</td>
@@ -82,18 +83,18 @@
         </div>
                     {{-- Resumo da conta --}}
                     <div class="siga-resumo-financeiro p-4 mt-4">
-                        <h2 class="text-lg md:text-xl font-semibold text-cyan-700 mb-4">Resumo da Conta</h2>
+                        <h2 class="text-lg md:text-xl font-semibold text-cyan-700 mb-4">{{ __('Resumo da Conta') }}</h2>
         
         
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-600">Valor pago:</span>
+                            <span class="text-gray-600">{{ __('Valor pago') }}:</span>
                             <span
                                 class="text-lg md:text-xl font-bold text-yellow-600">{{ $financas['contas_pagas'] != null ? number_format($financas['contas_pagas'], 2, '.', ',') . ' MZN' : 'N/A' }}</span>
                         </div>
         
         
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-600">Dívida:</span>
+                            <span class="text-gray-600">{{ __('Dívida') }}:</span>
                             <span
                                 class="text-lg md:text-xl font-bold text-red-600">{{ $financas['saldo_dividas'] != null ? number_format($financas['saldo_dividas'], 2, '.', ',') . ' MZN' : 'N/A' }}
                             </span>
@@ -101,7 +102,7 @@
         
              
                         <div class="flex items-center justify-between mb-4">
-                            <span class="text-gray-600">Saldo disponível:</span>
+                            <span class="text-gray-600">{{ __('Saldo disponível') }}:</span>
                             <span class="text-lg md:text-xl font-bold text-green-800">
                                 {{ $financas['saldo_disponivel'] != null ? number_format($financas['saldo_disponivel'], 2, '.', ',') . ' MZN' : 'N/A' }}
                             </span>
@@ -112,7 +113,7 @@
     @else
         <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
             <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-                <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+                <p class="text-gray-600 text-lg font-medium">{{ __('Sem dados para exibir!') }}</p>
             </div>
         </div>
     @endif
@@ -126,15 +127,7 @@
                 paging: true,
                 perPage: 100,
                 perPageSelect: [100, 150, 200],
-                labels: {
-                    placeholder: "Pesquisar por...",
-                    perPage: "registros por página",
-                    noRows: "Nenhum registro encontrado",
-                    info: "Mostrando {start} a {end} de {rows} registros",
-                    infoFiltered: " - filtrado de {rows} registros no total",
-                    previous: "Anterior",
-                    next: "Próximo",
-                }
+                labels: { ...window.sigaGrelha }
             });
         }
     </script>

@@ -48,7 +48,7 @@
     </div>
     <div class="siga-calendario">
         @if ($perfilAgenda === 'professor' && \App\Support\SessaoPortal::propria(request()->session()))
-            <p class="sala-ajuda">@include('partials.icone', ['icone'=>'livro']) {{ __('Seleccione uma aula futura no calendário para preparar os materiais.') }}</p>
+            <p class="sala-ajuda">@include('partials.icone', ['icone'=>'livro']) {{ __('Seleccione uma aula futura no calendário para preparar os materiais. Depois da aula, abra-a para preencher o sumário.') }}</p>
         @endif
         <div data-calendario aria-label="{{ __('Calendário de actividades') }}"></div>
     </div>

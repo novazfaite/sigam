@@ -101,7 +101,7 @@ class Admin extends Controller
                 if (is_array($data)) {
                     $events = $events->concat(array_map(function ($event) {
                         return [
-                            'title' => 'Lançamento de notas · '.$event['descricao'],
+                            'title' => __('Lançamento de notas').' · '.$event['descricao'],
                             'tipo' => 'Autorização',
                             'origem' => 'alerta_docente',
                             'start' => Carbon::parse($event['inicio'], config('services.agenda.fuso'))->toIso8601String(),

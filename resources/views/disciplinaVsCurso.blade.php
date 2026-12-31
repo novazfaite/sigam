@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', ' - Disciplina vs curso')
+@section('title', ' - '.__('Disciplinas do curso'))
 
 @section('content')
     <!-- Modal de erro na listagem de dados-->
@@ -18,7 +19,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -33,7 +34,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="errorModal">Fechar</button>
+                            data-modal-hide="errorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -66,13 +67,13 @@
                         d="m9 5 7 7-7 7" />
                 </svg>
                 <span
-                    class="ms-1 text-sm md:text-base font-medium text-gray-500 md:ms-2 dark:text-gray-400">{{ __('Disciplina vs Curso') }}</span>
+                    class="ms-1 text-sm md:text-base font-medium text-gray-500 md:ms-2 dark:text-gray-400">{{ __('Disciplinas do curso') }}</span>
             </li>
         </ul>
     </nav>
 
     <div class="siga-titulo p-6 bg-white dark:bg-gray-900">
-        <h1 class="text-xl md:text-2xl font-medium text-gray-900 ">{{ __('Disciplina vs Curso') }}</h1>
+        <h1 class="text-xl md:text-2xl font-medium text-gray-900 ">{{ __('Disciplinas do curso') }}</h1>
     </div>
 
     @if (is_array($disciplinaCusos) && count($disciplinaCusos) > 0)
@@ -81,11 +82,11 @@
             <table id="search-table" class="w-full text-left">
                 <thead>
                     <tr class="text-gray-900 border-b text-sm md:text-base  text-nowrap">
-                        <th scope="col" class="uppercase font-medium px-4 py-2">N/O</th>
+                        <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('N/O') }}</th>
                         <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Curso') }}</th>
                         <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Disciplina') }}</th>
                         <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Abreviatura') }}</th>
-                        <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Frequência') }}</th>
+                        <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Ano de frequência') }}</th>
                         <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Carga Horária') }}</th>
                         <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('Grupo') }}</th>
                     </tr>
@@ -99,13 +100,13 @@
 
                             <td class="px-4 py-3 text-gray-700">{{ str_pad($numRow, 2, '0', STR_PAD_LEFT) }}</td>
                             <th scope="row" class="px-4 py-3 font-medium text-gray-900  text-nowrap">
-                                {{ $disciplinaCuso['Curso'] }}
+                                {{ TextoAcademico::campo($disciplinaCuso, 'Curso') }}
                             </th>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap">{{ $disciplinaCuso['Disciplina'] }}</td>
+                            <td class="px-4 py-3 text-gray-700 text-nowrap">{{ TextoAcademico::campo($disciplinaCuso, 'Disciplina') }}</td>
                             <td class="px-4 py-3 text-gray-700 text-nowrap">{{ $disciplinaCuso['Abreviatura'] }}</td>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap">{{ $disciplinaCuso['Frequência'] }}</td>
+                            <td class="px-4 py-3 text-gray-700 text-nowrap">{{ TextoAcademico::campo($disciplinaCuso, 'Frequência') }}</td>
                             <td class="px-4 py-3 text-gray-700 text-nowrap">{{ $disciplinaCuso['dis_ctotal'] }}</td>
-                            <td class="px-4 py-3 text-gray-700 text-nowrap">{{ $disciplinaCuso['Grupo'] }}</td>
+                            <td class="px-4 py-3 text-gray-700 text-nowrap">{{ TextoAcademico::campo($disciplinaCuso, 'Grupo') }}</td>
 
                         </tr>
                         @php
@@ -118,7 +119,7 @@
     @else
         <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
             <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-                <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+                <p class="text-gray-600 text-lg font-medium">{{ __('Sem dados para exibir!') }}</p>
             </div>
         </div>
     @endif
@@ -131,15 +132,7 @@
                 paging: true,
                 perPage: 100,
                 perPageSelect: [100, 150, 200],
-                labels: {
-                    placeholder: "Pesquisar por...",
-                    perPage: "registros por página",
-                    noRows: "Nenhum registro encontrado",
-                    info: "Mostrando {start} a {end} de {rows} registros",
-                    infoFiltered: " - filtrado de {rows} registros no total",
-                    previous: "Anterior",
-                    next: "Próximo",
-                }
+                labels: { ...window.sigaGrelha }
             });
         }
     </script>

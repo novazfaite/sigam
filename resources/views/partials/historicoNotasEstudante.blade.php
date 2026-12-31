@@ -1,3 +1,4 @@
+@use('App\Support\TextoAcademico')
 @php
     $tentativasAnteriores = collect($registo['historico'] ?? []);
     $tipoHistorico = $tipoHistorico ?? 'frequencia';
@@ -11,7 +12,7 @@
     <button type="button"
         class="inline-flex items-center gap-1 rounded-md border border-cyan-600 px-3 py-1.5 text-xs font-semibold text-cyan-700 transition hover:bg-cyan-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 dark:text-cyan-400 dark:hover:bg-gray-800"
         onclick="document.getElementById('{{ $identificadorHistorico }}').showModal()">
-        Ver anteriores
+        {{ __('Ver anteriores') }}
         <span class="rounded-full bg-cyan-100 px-1.5 py-0.5 text-[10px] text-cyan-800">
             {{ $tentativasAnteriores->count() }}
         </span>
@@ -23,10 +24,10 @@
             <div class="flex items-start justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700">
                 <div>
                     <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
-                        Notas anteriores
+                        {{ __('Notas anteriores') }}
                     </h2>
                     <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {{ data_get($registo, 'disciplina.nome') }}
+                        {{ TextoAcademico::campo($registo['disciplina'] ?? [], 'nome') }}
                     </p>
                 </div>
                 <button type="button"
@@ -101,7 +102,7 @@
                     <section class="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="font-semibold text-gray-900 dark:text-white">
-                                {{ $frequenciaAnterior }}{{ $frequenciaAnterior && $anoAnterior ? ' · ' : '' }}{{ $anoAnterior > 0 ? $anoAnterior : '' }}
+                                {{ TextoAcademico::frequencia($frequenciaAnterior) }}{{ $frequenciaAnterior && $anoAnterior ? ' · ' : '' }}{{ $anoAnterior > 0 ? $anoAnterior : '' }}
                             </div>
                             <div @class([
                                 'font-semibold',
@@ -110,7 +111,7 @@
                                 'text-amber-600' => $apresentacaoAnterior['estado_visual'] === 'pendente',
                                 'text-gray-500' => $apresentacaoAnterior['estado_visual'] === 'neutro',
                             ])>
-                                {{ $descricaoAnterior !== '' ? $descricaoAnterior : 'Sem resultado' }}
+                                {{ $descricaoAnterior !== '' ? TextoAcademico::traduzir($descricaoAnterior) : __('Sem resultado') }}
                             </div>
                         </div>
 
@@ -118,7 +119,7 @@
                             @forelse ($componentesAnteriores as $componenteAnterior)
                                 <div class="rounded-md bg-white px-3 py-2 dark:bg-gray-900">
                                     <div class="text-xs text-gray-500">
-                                        {{ $componenteAnterior['descricao'] ?? $componenteAnterior['codigo'] }}
+                                        {{ TextoAcademico::traduzir($componenteAnterior['descricao'] ?? $componenteAnterior['codigo']) }}
                                     </div>
                                     <div class="mt-1 font-semibold text-gray-900 dark:text-white">
                                         {{ $formatarNota($componenteAnterior['nota'] ?? null, true, 2) }}
@@ -126,12 +127,12 @@
                                 </div>
                             @empty
                                 <div class="text-sm text-gray-500">
-                                    Não existem notas lançadas nesta etapa.
+                                    {{ __('Não existem notas lançadas nesta etapa.') }}
                                 </div>
                             @endforelse
 
                             <div class="rounded-md bg-white px-3 py-2 dark:bg-gray-900">
-                                <div class="text-xs text-gray-500">M. Frequência</div>
+                                <div class="text-xs text-gray-500">{{ __('M. Frequência') }}</div>
                                 <div class="mt-1 font-semibold text-gray-900 dark:text-white">
                                     {{ $formatarNota(
                                         $calculoAnterior['media_frequencia'] ?? null,
@@ -143,7 +144,7 @@
 
                             @if ($mostrarMediaFinalAnterior)
                                 <div class="rounded-md bg-white px-3 py-2 dark:bg-gray-900">
-                                    <div class="text-xs text-gray-500">M. Final</div>
+                                    <div class="text-xs text-gray-500">{{ __('M. Final') }}</div>
                                     <div class="mt-1 font-semibold text-gray-900 dark:text-white">
                                         {{ $formatarNota(
                                             $calculoAnterior['media_final'] ?? null,

@@ -12,6 +12,8 @@
         'bolsa' => 'M19 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8h-2m2 4h-4a2 2 0 0 0 0 4h4',
         'pagamento' => 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM2 10h20M6 15h3',
         'pedido' => 'M6 3h8l5 5v13H5V3h1Zm8 0v6h5m-7 3v6m-3-3h6',
+        'documentos' => 'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18',
+        'suporte' => 'M3 14v-3a9 9 0 0 1 18 0v5a5 5 0 0 1-5 5h-4M3 11h4v6H5a2 2 0 0 1-2-2Zm18 0h-4v6h4',
         'mensagem' => 'M4 4h16a1 1 0 0 1 1 1v12H9l-6 4V5a1 1 0 0 1 1-1Zm3 5h10M7 13h6',
         'externo' => 'M13 4h7v7m0-7L9 15m0-10H4v15h15v-5',
         'perfil' => 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 7 0 0 1 16 0',

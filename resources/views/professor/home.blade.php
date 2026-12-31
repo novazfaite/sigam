@@ -18,7 +18,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -33,7 +33,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="errorModal">Fechar</button>
+                            data-modal-hide="errorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -55,7 +55,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar modal</span>
+                        <span class="sr-only">{{ __('Fechar modal') }}</span>
                     </button>
                     <div class="w-12 h-12 rounded-full bg-green-100  p-2 flex items-center justify-center mx-auto mb-3.5">
                         <svg aria-hidden="true" class="w-8 h-8 text-green-500 " fill="currentColor" viewBox="0 0 20 20"
@@ -64,12 +64,12 @@
                                 d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Success</span>
+                        <span class="sr-only">{{ __('Sucesso') }}</span>
                     </div>
                     <p class="mb-4 text-lg font-semibold text-gray-900 ">{{ session('success') }}</p>
                     <button data-modal-toggle="successModal" type="button"
                         class="py-2 px-3 text-sm font-medium text-center text-white rounded-lg bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:outline-none focus:ring-cyan-300 ">
-                        Continuar
+                        {{ __('Continuar') }}
                     </button>
                 </div>
             </div>

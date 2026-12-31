@@ -94,6 +94,9 @@ final class SalaAulaController extends Controller
             return $this->falha();
         }
         $resultado = Arr::only($sala, ['evento_id', 'titulo', 'disciplina', 'turma', 'sala', 'inicio', 'fim', 'aberta', 'mais']);
+        if ($dados['perfil'] === 'professor') {
+            $resultado += Arr::only($sala, ['estado_sumario', 'situacao']);
+        }
         $resultado['preparacao'] = $dados['perfil'] === 'professor' && !$sala['aberta']
             && ($sala['preparacao'] ?? false) === true;
         foreach ([
@@ -120,6 +123,49 @@ final class SalaAulaController extends Controller
         }
 
         return response()->json(['data' => $resultado], 200, self::CABECALHOS);
+    }
+
+    public function sumario(Request $request): JsonResponse
+    {
+        // O Portal identifica o docente e a operação. Só o Registo Académico pode confirmar.
+        $enviar = $request->isMethod('post');
+        $dados = $this->dados($request, $enviar ? [
+            'versao' => 'required|integer|min:0',
+            'situacao' => 'required|in:Dada,Parcial,NaoDada',
+            'minutos' => 'required|integer|min:0',
+            'sumario' => 'required_unless:situacao,NaoDada|nullable|string|max:4000',
+            'justificacao' => 'required_unless:situacao,Dada|nullable|string|max:1000',
+        ] : [], true);
+        if ($enviar) {
+            $dados['minutos'] = (int) $dados['minutos'];
+            $dados['versao'] = (int) $dados['versao'];
+            if (($dados['situacao'] === 'NaoDada') !== ($dados['minutos'] === 0)) {
+                throw ValidationException::withMessages(['minutos' => 'Confira a situação da aula e os minutos leccionados.']);
+            }
+            if ($dados['situacao'] === 'NaoDada') {
+                $dados['sumario'] = null;
+            }
+        }
+        $dados['acao'] = $enviar ? 'Submeter' : 'Consultar';
+        $registo = $this->enviar('/sumario', $dados);
+        if ($registo instanceof JsonResponse) {
+            return $registo;
+        }
+        if ((string) ($registo['evento_id'] ?? '') !== (string) $dados['evento_id']
+            || !in_array($registo['estado'] ?? null, ['Pendente','Submetido','Devolvido','Confirmado'], true)
+            || !is_bool($registo['pode_submeter'] ?? null)
+            || !is_int($registo['versao'] ?? null) || $registo['versao'] < 0
+            || !is_int($registo['duracao'] ?? null) || $registo['duracao'] < 1
+            || ($enviar && $registo['estado'] !== 'Submetido')) {
+            return $this->falha();
+        }
+        $registo['pode_submeter'] = $registo['pode_submeter']
+            && in_array($registo['estado'], ['Pendente','Devolvido'], true);
+
+        return response()->json(['data' => Arr::only($registo, [
+            'evento_id', 'estado', 'situacao', 'sumario', 'justificacao', 'minutos',
+            'duracao', 'versao', 'observacao', 'pode_submeter',
+        ])], 200, self::CABECALHOS);
     }
 
     public function mensagem(Request $request): JsonResponse
@@ -238,6 +284,14 @@ final class SalaAulaController extends Controller
             return $this->falha();
         }
         if (!$resposta->successful() || $resposta->json('status') !== true || !is_array($resposta->json('data'))) {
+            if ($rota === '/sumario' && in_array($resposta->status(), [404,409,422], true)) {
+                $mensagem = match ($resposta->status()) {
+                    404 => 'O sumário desta aula não está disponível.',
+                    409 => 'O registo foi alterado ou já não permite o envio. Volte a consultar o sumário.',
+                    422 => 'Confira a situação, os minutos, o sumário e a justificação.',
+                };
+                return response()->json(['message' => $mensagem], $resposta->status(), self::CABECALHOS);
+            }
             return $this->falha($resposta->status());
         }
         return $resposta->json('data');

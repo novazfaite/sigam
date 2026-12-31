@@ -16,7 +16,8 @@ function iniciarLista(raiz) {
         tr, ano:tr.dataset.ano,
         pesquisa:textoPesquisa(Array.from(tr.cells,celula=>celula.textContent.trim()).join(' ')),
     }));
-    const comparar = new Intl.Collator('pt',{numeric:true,sensitivity:'base'});
+    const rotulos = raiz.dataset;
+    const comparar = new Intl.Collator(document.documentElement.lang || 'pt',{numeric:true,sensitivity:'base'});
     let pagina = 0, coluna = '', direccao = 1;
     function renderizar() {
         const resultado = filtrarLinhas(linhas,busca.value,ano.value);
@@ -26,8 +27,8 @@ function iniciarLista(raiz) {
         corpo.replaceChildren(...resultado.slice(inicio,inicio+porPagina).map(l=>l.tr));
         raiz.querySelector('[data-sem-linhas]').hidden = total > 0;
         raiz.querySelector('[data-resumo-lista]').textContent = total
-            ? (inicio+1)+'–'+Math.min(inicio+porPagina,total)+' de '+total+' '+(total === 1 ? 'registo' : 'registos')
-            : 'Nenhum registo';
+            ? (inicio+1)+'–'+Math.min(inicio+porPagina,total)+' '+rotulos.de+' '+total+' '+(total === 1 ? rotulos.registo : rotulos.registos)
+            : rotulos.nenhum;
         antes.disabled = inicio === 0;
         depois.disabled = inicio + porPagina >= total;
         for (const b of cabecalhos) {

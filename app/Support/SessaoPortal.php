@@ -21,6 +21,11 @@ final class SessaoPortal
             && hash_equals(self::conta($user), $titular);
     }
 
+    public static function perfisAtendimento(Session $sessao): array
+    {
+        return self::propria($sessao) ? PerfilAgenda::disponiveis($sessao) : [];
+    }
+
     // O perfil anterior é apenas uma preferência. Os vínculos vêm do novo login.
     public static function regressarAoPerfil(Session $sessao): ?RedirectResponse
     {

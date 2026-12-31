@@ -1,15 +1,17 @@
-import { desenhar, linhasFinanceiras, medida, numero } from './agenda-graficos.js';
+import { t, idiomaAgenda } from './agenda-idioma.js';
+import { anoAgenda, contarDisciplinas, localAgenda, desenhar, linhasFinanceiras, medida, numero } from './agenda-graficos.js';
 
 const filtros = ['ano_academico','periodo','curso','edicao','turma_id'];
-const formato = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
-const comparar = new Intl.Collator('pt-PT', { numeric:true, sensitivity:'base' });
+const formato = new Intl.NumberFormat(localAgenda, { maximumFractionDigits: 2 });
+const comparar = new Intl.Collator(localAgenda, { numeric:true, sensitivity:'base' });
 const texto = v => String(v ?? '').trim();
 const horas = m => formato.format(m / 60) + ' h';
 
 function tituloTurma(o) {
     const ano = texto(o.frequencia);
-    return [o.turma, /^\d+$/.test(ano) ? ano + 'º ano' : ano, o.curso, o.ano_academico,
-        o.periodo, o.edicao && 'Ed. ' + o.edicao].filter(Boolean).join(' · ');
+    const frequencia = idiomaAgenda === 'pt' && /^\d+$/.test(ano) ? ano + 'º ano' : anoAgenda(ano);
+    return [o.turma, frequencia, o.legendas?.curso ?? o.curso, o.ano_academico,
+        o.legendas?.periodo ?? t(o.periodo), o.edicao && t('Ed. :numero', {numero:o.edicao})].filter(Boolean).join(' · ');
 }
 
 export function opcoesPara(catalogo, campo, seleccao) {
@@ -19,7 +21,7 @@ export function opcoesPara(catalogo, campo, seleccao) {
         if (anteriores.some(k => seleccao[k] && texto(linha[k]) !== seleccao[k])) continue;
         const valor = texto(linha[campo]);
         if (!valor || (campo === 'turma_id' && (!/^[a-f0-9]{64}$/i.test(valor) || !texto(linha.turma)))) continue;
-        opcoes.set(valor, campo === 'turma_id' ? tituloTurma(linha) : valor);
+        opcoes.set(valor, campo === 'turma_id' ? tituloTurma(linha) : linha.legendas?.[campo] ?? (campo === 'periodo' ? t(valor) : valor));
     }
     return [...opcoes].sort((a,b) => comparar.compare(a[1],b[1]) * (campo === 'ano_academico' ? -1 : 1));
 }
@@ -42,8 +44,9 @@ export function agruparCarga(linhas, por, curricular = false) {
         const chave = por === 'turma' ? item.turma_id : por === 'disciplina'
             ? JSON.stringify([item.curso,item.disciplina]) : item.curso;
         const nome = por === 'turma' ? tituloTurma(item) : por === 'disciplina'
-            ? [item.disciplina,item.curso].filter(Boolean).join(' · ') : item.curso;
-        const grupo = grupos.get(chave) || {nome:nome || 'Sem designação', minutos_previstos:0, minutos_realizados:0, minutos_agendados:0};
+            ? [item.legendas?.disciplina ?? item.disciplina, item.legendas?.curso ?? item.curso].filter(Boolean).join(' · ')
+            : item.legendas?.curso ?? item.curso;
+        const grupo = grupos.get(chave) || {nome:nome || t('Sem designação'), minutos_previstos:0, minutos_realizados:0, minutos_agendados:0};
         if (curricular) {
             grupos.set(chave, { nome:grupo.nome, curriculares:(grupo.curriculares || 0) + plano });
             continue;
@@ -70,8 +73,8 @@ function pintarCarga(alvo, dados, curricular) {
     const carga = dadosCarga(dados);
     if (!carga) {
         const aviso = curricular
-            ? 'O plano curricular indica ' + horas(curricular) + '. Ainda não há regras de horário para calcular a execução.'
-            : 'Sem carga horária definida para esta selecção.';
+            ? t('O plano curricular indica :horas. Ainda não há regras de horário para calcular a execução.', {horas:horas(curricular)})
+            : t('Sem carga horária definida para esta selecção.');
         alvo.append(el('p','agenda-grafico-vazio',aviso));
         return;
     }
@@ -79,9 +82,9 @@ function pintarCarga(alvo, dados, curricular) {
     const anel = el('div','agenda-anel',formato.format(carga.percentagem) + '%');
     anel.style.setProperty('--realizada',Math.min(100,carga.percentagem) + '%');
     const legenda = el('div','agenda-legenda-horas');
-    legenda.append(el('strong','',horas(carga.confirmadas) + ' confirmadas de ' + horas(carga.previstas) + ' previstas'));
-    const textoAgendado = carga.agendadas === null ? '' : horas(carga.agendadas) + ' agendadas · ';
-    legenda.append(el('p','',textoAgendado + horas(carga.restantes) + ' por realizar'));
+    legenda.append(el('strong','',t(':confirmadas confirmadas de :previstas previstas', {confirmadas:horas(carga.confirmadas), previstas:horas(carga.previstas)})));
+    const textoAgendado = carga.agendadas === null ? '' : t(':horas agendadas', {horas:horas(carga.agendadas)}) + ' · ';
+    legenda.append(el('p','',textoAgendado + t(':horas por realizar', {horas:horas(carga.restantes)})));
     total.append(anel,legenda);
     alvo.append(total);
 }
@@ -96,7 +99,7 @@ function pintarDetalhe(alvo, linhas, por) {
     if (grupos.length > 3) {
         lista.tabIndex = 0;
         lista.setAttribute('role','region');
-        lista.setAttribute('aria-label',curricular ? 'Carga curricular' : 'Execução da carga horária');
+        lista.setAttribute('aria-label',curricular ? t('Carga curricular') : t('Execução da carga horária'));
     }
     for (const g of grupos) {
         const linha = el('div','agenda-linha-carga');
@@ -125,7 +128,7 @@ export function iniciarPainelFuncionario(agenda, consultar, horaLocal, formatarD
         for (const k of filtros) {
             const select = selects[k], valor = select.value;
             const lista = opcoesPara(opcoes,k,seleccao());
-            select.replaceChildren(new Option(['edicao','turma_id'].includes(k) ? 'Todas' : 'Todos',''));
+            select.replaceChildren(new Option(['edicao','turma_id'].includes(k) ? t('Todas') : t('Todos'),''));
             for (const [codigo,nome] of lista) select.add(new Option(nome,codigo));
             if (lista.some(([codigo]) => valor === codigo)) select.value = valor;
             select.disabled = !lista.length;
@@ -167,8 +170,8 @@ export function iniciarPainelFuncionario(agenda, consultar, horaLocal, formatarD
             painel.hidden = true;
             opcoes = [];
             actualizarFiltros();
-            mensagem(dados?.painel_desactualizado ? 'Para activar os filtros e os gráficos de funcionário, actualize a API e o SQL da Agenda.' :
-                dados?.permissoes ? 'O seu perfil não tem permissão para consultar estes indicadores.' : '');
+            mensagem(dados?.painel_desactualizado ? t('Para activar os filtros e os gráficos de funcionário, actualize a API e o SQL da Agenda.') :
+                dados?.permissoes ? t('O seu perfil não tem permissão para consultar estes indicadores.') : '');
             return;
         }
         painel.hidden = false;
@@ -180,28 +183,28 @@ export function iniciarPainelFuncionario(agenda, consultar, horaLocal, formatarD
             consultar();
             return;
         }
-        mensagem([dados.ambito,'Os filtros aplicam-se aos indicadores.'].filter(Boolean).join(' · '));
+        mensagem([dados.ambito && t(dados.ambito),t('Os filtros aplicam-se aos indicadores.')].filter(Boolean).join(' · '));
         campo('graficos').classList.toggle('agenda-uma-area',!academ || !financ);
         if (academ) {
             academico.hidden = false;
-            const n = numero(dados.disciplinas), t = numero(dados.turmas);
-            campo('totais').textContent = [n === null ? '' : formato.format(n) + (n === 1 ? ' disciplina' : ' disciplinas'),
-                t === null ? '' : formato.format(t) + (t === 1 ? ' turma' : ' turmas')].filter(Boolean).join(' · ');
+            const n = numero(dados.disciplinas), turmas = numero(dados.turmas);
+            campo('totais').textContent = [n === null ? '' : contarDisciplinas(n),
+                turmas === null ? '' : t(turmas === 1 ? ':numero turma' : ':numero turmas', {numero:formato.format(turmas)})].filter(Boolean).join(' · ');
             carga = Array.isArray(dados.carga) ? dados.carga : [];
             agrupar.hidden = !carga.length;
             const curricular = carga.reduce((s,l) => s + Math.max(0,numero(l.minutos_curriculares) || 0),0);
-            campo('titulo-carga').textContent = curricular ? 'Carga horária curricular' : 'Execução da carga horária';
+            campo('titulo-carga').textContent = curricular ? t('Carga horária curricular') : t('Execução da carga horária');
             pintarCarga(campo('execucao'),dados,curricular);
             pintarDetalhe(campo('detalhe-carga'),carga,agrupar.value);
             const data = horaLocal(dados.resultados_em);
-            const resultados = [{medidas:[medida('Aprovações',dados.aprovadas,'aprovadas'),medida('Reprovações',dados.reprovadas,'reprovadas')]}];
-            desenhar(campo('academico'),resultados,'As aprovações e reprovações aguardam a primeira publicação de resultados.','Resultados por estudante e disciplina');
-            campo('publicacao').textContent = data ? 'Publicação de ' + formatarData.format(new Date(data)) : '';
+            const resultados = [{medidas:[medida(t('Aprovações'),dados.aprovadas,'aprovadas'),medida(t('Reprovações'),dados.reprovadas,'reprovadas')]}];
+            desenhar(campo('academico'),resultados,t('As aprovações e reprovações aguardam a primeira publicação de resultados.'),t('Resultados por estudante e disciplina'));
+            campo('publicacao').textContent = data ? t('Publicação de :data', {data:formatarData.format(new Date(data))}) : '';
             campo('publicacao').hidden = !data;
         }
         if (financ) {
             financeiro.hidden = false;
-            desenhar(campo('financeiro'),linhasFinanceiras(dados,false),'Sem valores disponíveis para esta selecção.','Valor por rubrica');
+            desenhar(campo('financeiro'),linhasFinanceiras(dados,false),t('Sem valores disponíveis para esta selecção.'),t('Valor por rubrica'));
         }
     }
     return {
@@ -209,7 +212,7 @@ export function iniciarPainelFuncionario(agenda, consultar, horaLocal, formatarD
         iniciarConsulta() {
             painel.setAttribute('aria-busy','true');
             ocultar();
-            mensagem('A carregar os indicadores…');
+            mensagem(t('A carregar os indicadores…'));
         },
     };
 }

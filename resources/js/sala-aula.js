@@ -1,3 +1,4 @@
+import { acaoSumario, iniciarSumario } from './sumario-aula.js';
 import { iniciarCarregamento } from './carregamento.js';
 
 // O relógio da Agenda já está no fuso da instituição. A API volta a validar a
@@ -54,13 +55,15 @@ async function pedido(url, sinal, parametros, form, csrf) {
     try {
         resposta = await fetch(destino, {method:form ? 'POST' : 'GET', headers, body:form, signal:sinal, cache:'no-store', redirect:'error'});
     } catch {
-        throw new Error('Falha de ligação à sala. Verifique a ligação e actualize a conversa.');
+        throw new Error('Falha de ligação à sala. Verifique a ligação e tente novamente.');
     }
     if (resposta.ok && resposta.headers.get('content-disposition')?.startsWith('attachment')) return resposta.blob();
     const json = await resposta.json().catch(() => null);
     if (!resposta.ok || !json?.data) {
         let descricao = json?.message || 'Não foi possível concluir o pedido.';
-        if (resposta.status === 422) descricao = 'Verifique o texto e o ficheiro. São aceites PDF e DOCX até 10 MB.';
+        if (resposta.status === 422) descricao = form?.has('situacao')
+            ? 'Confira a situação, os minutos, o sumário e a justificação.'
+            : 'Verifique o texto e o ficheiro. São aceites PDF e DOCX até 10 MB.';
         if (resposta.status === 413) descricao = 'O ficheiro excede o limite do servidor.';
         if ([401,419].includes(resposta.status)) descricao = 'A sessão expirou. Volte a entrar no Portal.';
         if (resposta.status === 403) descricao = 'Não tem acesso a esta aula.';
@@ -80,6 +83,8 @@ export function iniciarSalaAula(agenda, agora, instanteActual = () => new Date()
     const conversa = campo('mensagens');
     const entrada = form('mensagem').elements.texto;
     const perfil = agenda.dataset.perfil;
+    const abrirSumario = iniciarSumario(agenda, pedido);
+    const resumo = campo('sumario');
     let actual;
 
     function aba(nome) {
@@ -99,6 +104,7 @@ export function iniciarSalaAula(agenda, agora, instanteActual = () => new Date()
         campo('aviso').hidden = true;
         campo('retorno').textContent = '';
         campo('legenda').textContent = '';
+        if (resumo) resumo.hidden = true;
         for (const nome of ['mensagens','canais','materiais','instrucoes','contexto','assunto']) campo(nome).replaceChildren();
         for (const f of dialogo.querySelectorAll('form')) f.reset();
         if (campo('nova')) campo('nova').open = false;
@@ -243,6 +249,11 @@ export function iniciarSalaAula(agenda, agora, instanteActual = () => new Date()
         if (preparar && primeira) aba('recursos');
         campo('estado').textContent = preparar ? 'Preparação' : dados.aberta ? 'A decorrer' : 'Histórico';
         campo('historico').hidden = preparar || dados.aberta;
+        if (resumo) {
+            resumo.hidden = preparar || dados.aberta;
+            resumo.dataset.evento = sala.id;
+            resumo.textContent = acaoSumario(dados.estado_sumario || 'Pendente');
+        }
         form('mensagem').hidden = !dados.aberta;
         if (campo('nova')) campo('nova').hidden = !dados.aberta;
         if (form('material')) {
@@ -399,6 +410,9 @@ export function iniciarSalaAula(agenda, agora, instanteActual = () => new Date()
         elemento.append(entrar);
     }
 
+    resumo?.addEventListener('click', () => {
+        if (actual?.dados && !resumo.hidden) abrirSumario(actual.id, campo('titulo').textContent, campo('legenda').textContent);
+    });
     campo('fechar').addEventListener('click', () => dialogo.close());
     campo('repetir').addEventListener('click', () => actualizar(actual, true));
     campo('geral').addEventListener('click', () => mudarCanal(actual, ''));

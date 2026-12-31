@@ -61,5 +61,6 @@
         })();
     </script>
     @yield('scripts')
+    @include('partials.assistente')
 </body>
 </html>

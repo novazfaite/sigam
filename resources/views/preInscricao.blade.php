@@ -1583,6 +1583,7 @@ class="fixed inset-0 z-50 hidden w-full min-h-screen flex items-center justify-c
         }
     }
 </script>
+    @include('partials.assistente')
 </body>
 
 </html>

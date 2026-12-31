@@ -31,6 +31,30 @@
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3"></script>
   
 
+    @php
+        $rotulosGrelha = [
+            'placeholder' => __('Pesquisar por...'), 'searchTitle' => __('Pesquisar registos'),
+            'perPage' => __('registos por página'), 'noRows' => __('Nenhum registo encontrado'),
+            'noResults' => __('Nenhum resultado encontrado'),
+            'info' => __('Mostrando {start} a {end} de {rows} registos'),
+            'infoFiltered' => __(' - filtrado de {rows} registos no total'),
+            'previous' => __('Anterior'), 'next' => __('Próximo'),
+        ];
+    @endphp
+    <script>window.sigaGrelha = {{ Illuminate\Support\Js::from($rotulosGrelha) }};</script>
+    @if (request()->routeIs('home', 'agenda.*', 'perfil') && in_array(app()->getLocale(), ['en', 'es', 'fr'], true))
+        <script>window.sigaTextosAgenda = {{ Illuminate\Support\Js::from(__('agenda')) }};</script>
+    @endif
+    @if (request()->routeIs('home'))
+        @php
+            $rotulosAgenda = [
+                'curso' => __('Curso'), 'turma' => __('Turma'), 'periodo' => __('Período'),
+                'sala' => __('Sala'), 'ano' => __('Ano de frequência'), 'semValor' => __('Por indicar'),
+                'actualizar' => __('Actualizar'), 'consultar' => __('Consultar aulas e actividades publicadas'),
+            ];
+        @endphp
+        <script>window.sigaAgenda = {{ Illuminate\Support\Js::from($rotulosAgenda) }};</script>
+    @endif
     @include('partials.fundo-instituicao')
 </head>
 
@@ -69,8 +93,24 @@
                 $navegacao['Secretaria'][] = [null, 'Pós-laboral', 'externo'];
             }
         }
+        $perfisAtendimento = \App\Support\SessaoPortal::perfisAtendimento(app('session.store'));
+        if ($perfisAtendimento) {
+            $perfilSuporte = $perfilAgenda ?? (request()->is('professor/*') && isset($perfisAtendimento['professor'])
+                ? 'professor' : array_key_first($perfisAtendimento));
+            if (isset($perfisAtendimento['estudante'])) {
+                $navegacao['Atendimento'][] = ['atendimento.lista', 'Documentos e pedidos', 'documentos',
+                    ['atendimento.*'], ['perfilAgenda' => 'estudante', 'area' => 'documentos']];
+            }
+            $navegacao['Atendimento'][] = ['atendimento.lista', 'Suporte', 'suporte',
+                ['atendimento.*'], ['perfilAgenda' => $perfilSuporte, 'area' => 'suporte']];
+        }
         $idiomas = ['pt'=>'Português', 'en'=>'Inglês', 'es'=>'Espanhol', 'fr'=>'Francês'];
-        $idioma = $locale ?? app()->getLocale();
+        $idioma = app()->getLocale();
+        $formatoData = match ($idioma) {
+            'en' => 'dddd, MMMM D, YYYY',
+            'fr' => 'dddd D MMMM YYYY',
+            default => 'dddd, D [de] MMMM [de] YYYY',
+        };
     @endphp
     <a class="siga-saltar" href="#conteudo-principal">{{ __('Saltar para o conteúdo') }}</a>
     <button class="siga-sombra" type="button" tabindex="-1" data-fechar-menu aria-label="{{ __('Fechar navegação') }}" hidden></button>
@@ -87,7 +127,8 @@
                     @foreach ($itens as $item)
                         @php
                             [$destino, $nomeItem, $iconeItem] = $item;
-                            $activo = $destino && request()->routeIs($destino, ...($item[3] ?? []));
+                            $activo = $destino && request()->routeIs($destino, ...($item[3] ?? []))
+                                && (!isset($item[4]['area']) || $item[4]['area'] === request()->route('area'));
                         @endphp
                         <a class="siga-item" href="{{ $destino ? route($destino, $item[4] ?? []) : 'https://e-poslaboral.am.ac.mz/' }}"
                            title="{{ __($nomeItem) }}" aria-label="{{ __($nomeItem) }}" @if ($activo) aria-current="page" @endif>
@@ -108,7 +149,7 @@
                 @include('partials.icone',['icone'=>'menu'])
             </button>
             <a class="siga-marca-movel" href="{{ route('home') }}">{{ $sigla }}</a>
-            <div class="siga-data">@include('partials.icone',['icone'=>'agenda'])<time datetime="{{ now()->toDateString() }}">{{ ucfirst(now()->locale(app()->getLocale())->isoFormat('dddd, D [de] MMMM [de] YYYY')) }}</time></div>
+            <div class="siga-data">@include('partials.icone',['icone'=>'agenda'])<time datetime="{{ now()->toDateString() }}">{{ ucfirst(now()->locale($idioma)->isoFormat($formatoData)) }}</time></div>
             <div class="siga-ferramentas">
                 <details class="siga-pop">
                     <summary aria-label="{{ __('Seleccionar idioma') }}">@include('partials.icone',['icone'=>'idioma']){{ strtoupper($idioma) }} @include('partials.icone',['icone'=>'seta'])</summary>
@@ -286,6 +327,7 @@
     </script>
     
 
+    @include('partials.assistente')
 </body>
 
 </html>

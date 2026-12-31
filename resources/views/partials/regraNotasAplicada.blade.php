@@ -1,3 +1,4 @@
+@use('App\Support\TextoAcademico')
 @php
     $normalizarBooleano = static function ($valor, $padrao = null) {
         if ($valor === null || $valor === '') {
@@ -121,11 +122,11 @@
                         </div>
                         <div>
                             <span class="font-semibold">Período do estudante:</span>
-                            {{ $curso['periodo'] ?? '-' }}
+                            {{ TextoAcademico::traduzir($curso['periodo'] ?? '-') }}
                         </div>
                         <div>
                             <span class="font-semibold">Período da regra:</span>
-                            {{ $periodoRegra !== '' ? $periodoRegra : 'Todos os períodos' }}
+                            {{ $periodoRegra !== '' ? TextoAcademico::traduzir($periodoRegra) : __('Todos os períodos') }}
                         </div>
                         <div>
                             <span class="font-semibold">Tipo de cálculo:</span>
@@ -145,14 +146,14 @@
                         </div>
                         <div class="md:col-span-2">
                             <span class="font-semibold">Resultado fixo da frequência:</span>
-                            {{ $resultadoFixo !== '' ? $resultadoFixo : 'Determinado pelas faixas configuradas' }}
+                            {{ $resultadoFixo !== '' ? TextoAcademico::traduzir($resultadoFixo) : 'Determinado pelas faixas configuradas' }}
                         </div>
                     </div>
 
                     @if ($gruposDeRegra->count() > 1)
                         <div class="mt-3 border-t border-gray-100 pt-2 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-300">
                             <span class="font-semibold">Disciplinas abrangidas:</span>
-                            {{ $disciplinas->implode('; ') }}
+                            {{ $disciplinas->map(fn ($nome) => TextoAcademico::traduzir($nome))->implode('; ') }}
                         </div>
                     @endif
                 </div>

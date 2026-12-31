@@ -122,5 +122,6 @@
         </script>
     @endif
     @yield('scriptAcesso')
+    @include('partials.assistente')
 </body>
 </html>

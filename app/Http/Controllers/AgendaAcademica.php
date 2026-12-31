@@ -6,6 +6,7 @@ use App\Support\AgendaEndpoint;
 use App\Support\IndicadoresEstudante;
 use App\Support\PerfilAgenda;
 use App\Support\SessaoPortal;
+use App\Support\TextoAcademico;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class AgendaAcademica extends Controller
             'fim' => ['required', 'date_format:Y-m-d', 'after:inicio'],
         ]);
         if ($request->date('inicio')->diffInDays($request->date('fim')) > 95) {
-            return response()->json(['message' => 'Seleccione um intervalo até 95 dias.'], 422);
+            return response()->json(['message' => __('Seleccione um intervalo até 95 dias.')], 422);
         }
 
         return $this->enviar($request, 'anuncios', $datas);
@@ -90,7 +91,7 @@ class AgendaAcademica extends Controller
             $dados['ano_academico'] = (int) $dados['ano_academico'];
         }
         if ($request->date('inicio')->diffInDays($request->date('fim')) > 95) {
-            return response()->json(['message' => 'Seleccione um intervalo até 95 dias.'], 422);
+            return response()->json(['message' => __('Seleccione um intervalo até 95 dias.')], 422);
         }
         if ($request->boolean('apenas_disponibilidade')) {
             $this->autorizarDocente($request, false);
@@ -138,19 +139,19 @@ class AgendaAcademica extends Controller
         $sessao = $request->session();
         $email = trim((string) $sessao->get('user.email'));
         if ($email === '') {
-            return response()->json(['message' => 'A sessão expirou. Volte a entrar.'], 401);
+            return response()->json(['message' => __('A sessão expirou. Volte a entrar.')], 401);
         }
         $perfil = PerfilAgenda::actual($request);
         if ($perfil !== 'funcionario' && array_intersect_key($dados, self::FILTROS_FUNCIONARIO)) {
-            return response()->json(['message' => 'Os filtros institucionais são exclusivos do perfil de funcionário.'], 422);
+            return response()->json(['message' => __('Os filtros institucionais são exclusivos do perfil de funcionário.')], 422);
         }
         $url = AgendaEndpoint::url(config('services.agenda.url'));
         $token = (string) config('services.agenda.token');
         if ($url === null) {
-            return response()->json(['message' => 'O endereço da API da Agenda é inválido ou está em falta. Peça ao administrador que verifique AGENDA_API_URL no Portal.'], 503);
+            return response()->json(['message' => __('O endereço da API da Agenda é inválido ou está em falta. Peça ao administrador que verifique AGENDA_API_URL no Portal.')], 503);
         }
         if (trim($token) === '') {
-            return response()->json(['message' => 'Falta a credencial da Agenda no Portal. Peça ao administrador que configure AGENDA_API_TOKEN no Portal.'], 503);
+            return response()->json(['message' => __('Falta a credencial da Agenda no Portal. Peça ao administrador que configure AGENDA_API_TOKEN no Portal.')], 503);
         }
         $leitura = in_array($operacao, ['consulta', 'anuncios'], true)
             || ($operacao === 'trocas' && $request->isMethod('GET'));
@@ -175,26 +176,29 @@ class AgendaAcademica extends Controller
                 'curl' => $codigo,
                 'duracao_ms' => (int) round((microtime(true) - $inicio) * 1000),
             ]);
-            $mensagem = $leitura && $codigo === 28
-                ? 'A Agenda Académica demorou demasiado a responder.'
-                : 'Não foi possível contactar a Agenda Académica.';
-            return response()->json(['message' => $mensagem], 503);
+            if ($leitura && $codigo === 28) {
+                return $this->tempoEsgotado();
+            }
+            return response()->json(['message' => __('Não foi possível contactar a Agenda Académica.')], 503);
         }
         if (!$resposta->successful() || $resposta->json('status') !== true) {
             $codigo = $resposta->status();
+            if ($leitura && $codigo === 504) {
+                return $this->tempoEsgotado();
+            }
             if ($operacao === 'trocas' && in_array($codigo, [404, 405, 409, 503], true)) {
                 $mensagem = match ($codigo) {
                     409 => 'O pedido ou o horário mudou. Actualize a lista e confirme se as duas aulas continuam compatíveis.',
                     503 => 'Não foi possível consultar as trocas. Verifique a instalação e o acesso da API ao procedimento de trocas de aulas.',
                     default => 'A API desta instituição ainda não disponibiliza as trocas de aulas.',
                 };
-                return response()->json(['message' => $mensagem], $codigo === 409 ? 409 : 503);
+                return response()->json(['message' => __($mensagem)], $codigo === 409 ? 409 : 503);
             }
             if ($codigo === 404 && $operacao === 'consulta') {
-                return response()->json(['message' => 'A consulta da Agenda não foi encontrada no endereço configurado. Peça ao administrador que verifique o endereço da API e a instalação das rotas da Agenda.'], 502);
+                return response()->json(['message' => __('A consulta da Agenda não foi encontrada no endereço configurado. Peça ao administrador que verifique o endereço da API e a instalação das rotas da Agenda.')], 502);
             }
             if ($codigo === 503 && $resposta->json('status') === false && $resposta->json('message') === 'A agenda ainda não está configurada.') {
-                return response()->json(['message' => 'Falta a credencial da Agenda no servidor da API. Peça ao administrador que configure AGENDA_API_TOKEN nesse servidor.'], 503);
+                return response()->json(['message' => __('Falta a credencial da Agenda no servidor da API. Peça ao administrador que configure AGENDA_API_TOKEN nesse servidor.')], 503);
             }
             if ($codigo === 503 && $resposta->json('message') === 'Não foi possível validar a base da instituição para a Agenda Académica.') {
                 $mensagem = match ($resposta->header('X-Agenda-Diagnostico')) {
@@ -205,7 +209,7 @@ class AgendaAcademica extends Controller
                     'instituicao' => 'A base da Agenda precisa de ter exactamente uma instituição registada. Peça ao administrador que verifique o registo institucional.',
                     default => 'A API não conseguiu validar a base de dados da instituição para a Agenda Académica.',
                 };
-                return response()->json(['message' => $mensagem], 503);
+                return response()->json(['message' => __($mensagem)], 503);
             }
             [$estado, $mensagem] = match ($codigo) {
                 401 => [502, 'A API recusou a autenticação do Portal. Peça ao administrador que verifique se AGENDA_API_TOKEN coincide no Portal e na API.'],
@@ -215,12 +219,12 @@ class AgendaAcademica extends Controller
                 503 => [503, 'A API da Agenda está indisponível. Tente novamente mais tarde.'],
                 default => [502, 'Não foi possível concluir o pedido à Agenda Académica.'],
             };
-            return response()->json(['message' => $mensagem], $estado);
+            return response()->json(['message' => __($mensagem)], $estado);
         }
         $conteudo = $resposta->json('data');
         if ($operacao === 'anuncios') {
             if (!is_array($conteudo['anuncios'] ?? null) || !is_string($conteudo['agora'] ?? null)) {
-                return response()->json(['message' => 'Não foi possível consultar os anúncios.'], 502);
+                return response()->json(['message' => __('Não foi possível consultar os anúncios.')], 502);
             }
             return response()->json(['data' => [
                 'agora' => $conteudo['agora'],
@@ -229,7 +233,7 @@ class AgendaAcademica extends Controller
         }
         if ($operacao === 'consulta' && !empty($dados['apenas_disponibilidade'])) {
             if (!is_array($conteudo['periodos'] ?? null) || !is_string($conteudo['agora'] ?? null)) {
-                return response()->json(['message' => 'A API da Agenda não devolveu os períodos de disponibilidade. Verifique a versão instalada.'], 502);
+                return response()->json(['message' => __('A API da Agenda não devolveu os períodos de disponibilidade. Verifique a versão instalada.')], 502);
             }
             // As versões anteriores da API incluem eventos e indicadores nesta resposta.
             return response()->json(['data' => ['agora' => $conteudo['agora'], 'periodos' => $conteudo['periodos']]])
@@ -237,7 +241,7 @@ class AgendaAcademica extends Controller
         }
         if ($leitura && !empty($dados['apenas_privacidade'])) {
             if (($conteudo['aniversarios_restritos'] ?? false) !== true) {
-                return response()->json(['message' => 'A preferência de aniversário ficará disponível após a actualização da API da Agenda.'], 503);
+                return response()->json(['message' => __('A preferência de aniversário ficará disponível após a actualização da API da Agenda.')], 503);
             }
             return response()->json(['data' => ['partilhar_aniversario' => $conteudo['partilhar_aniversario'] ?? true]])
                 ->header('Cache-Control', 'private, no-store');
@@ -271,7 +275,43 @@ class AgendaAcademica extends Controller
             $conteudo['indicadores'] += IndicadoresEstudante::consultar($url, $email);
         }
 
+        if ($operacao === 'consulta' && is_array($conteudo) && in_array(app()->getLocale(), ['en', 'es', 'fr'], true)) {
+            // As legendas só usam campos já autorizados. Os filtros e os
+            // agrupamentos mantêm a chave e a designação originais da API.
+            foreach (['turmas_docente', 'opcoes', 'carga'] as $grupo) {
+                foreach (($conteudo['indicadores'][$grupo] ?? []) as $i => $linha) {
+                    if (!is_array($linha)) {
+                        continue;
+                    }
+                    foreach (['disciplina', 'curso', 'periodo'] as $campo) {
+                        if (is_string($linha[$campo] ?? null)) {
+                            $texto = TextoAcademico::campo($linha, $campo);
+                            if ($texto !== $linha[$campo]) {
+                                $conteudo['indicadores'][$grupo][$i]['legendas'][$campo] = $texto;
+                            }
+                        }
+                    }
+                }
+            }
+            if (is_array($conteudo['eventos'] ?? null)) {
+                $conteudo['eventos'] = array_map([TextoAcademico::class, 'evento'], $conteudo['eventos']);
+            }
+            foreach (['actual', 'proximo'] as $campo) {
+                if (isset($conteudo[$campo])) {
+                    $conteudo[$campo] = TextoAcademico::evento($conteudo[$campo]);
+                }
+            }
+        }
+
         return response()->json(['data' => $conteudo])->header('Cache-Control', 'private, no-store');
+    }
+
+    private function tempoEsgotado(): JsonResponse
+    {
+        return response()->json([
+            'codigo' => 'tempo_esgotado',
+            'message' => __('A Agenda Académica demorou demasiado a responder.'),
+        ], 503);
     }
 
     private static function aniversario(mixed $evento): bool

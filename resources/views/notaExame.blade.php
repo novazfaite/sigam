@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', '- Nota exame')
+@section('title', '- '.__('Nota exame'))
 
 @section('content')
     @php
@@ -43,7 +44,7 @@
             {{ __('Nota exame') }}
         </h1>
         <p class="mt-1 text-sm text-gray-500">
-            Consulte os resultados finais, incluindo as disciplinas concluídas por dispensa de exame.
+            {{ __('Consulte os resultados finais, incluindo as disciplinas concluídas por dispensa de exame.') }}
         </p>
     </div>
 
@@ -54,30 +55,30 @@
     <div class="overflow-x-auto bg-white p-4 border-y border-gray-200 dark:bg-gray-900 dark:border-gray-700">
         @if (empty($registos))
             <div class="rounded-md border border-yellow-200 bg-yellow-50 p-4 text-yellow-800">
-                Não existem resultados de exame disponíveis para este curso.
+                {{ __('Não existem resultados de exame disponíveis para este curso.') }}
             </div>
         @else
             <table id="search-table" class="mx-auto w-full text-left">
                 <thead>
                     <tr class="text-gray-900 border-b text-sm md:text-base dark:text-white dark:border-gray-700">
-                        <th class="uppercase font-medium px-4 py-2">N/O</th>
+                        <th class="uppercase font-medium px-4 py-2">{{ __('N/O') }}</th>
                         <th class="uppercase font-medium px-4 py-2 text-left">{{ __('Disciplina') }}</th>
                         <th class="uppercase font-medium px-4 py-2 text-center whitespace-nowrap">
-                            M. Frequência
+                            {{ __('M. Frequência') }}
                         </th>
 
                         @foreach ($colunasComponentes as $coluna)
                             <th class="uppercase font-medium px-4 py-2 text-center whitespace-nowrap">
-                                {{ $coluna['descricao'] }}
+                                {{ TextoAcademico::campo($coluna, 'descricao') }}
                             </th>
                         @endforeach
 
                         <th class="uppercase font-medium px-4 py-2 text-center whitespace-nowrap">
-                            M. Final
+                            {{ __('M. Final') }}
                         </th>
-                        <th class="uppercase font-medium px-4 py-2 text-center">Resultado</th>
-                        <th class="uppercase font-medium px-4 py-2 text-left">Observação</th>
-                        <th class="uppercase font-medium px-4 py-2 text-center">Histórico</th>
+                        <th class="uppercase font-medium px-4 py-2 text-center">{{ __('Resultado') }}</th>
+                        <th class="uppercase font-medium px-4 py-2 text-left">{{ __('Observação') }}</th>
+                        <th class="uppercase font-medium px-4 py-2 text-center">{{ __('Histórico') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-sm md:text-base">
@@ -115,10 +116,10 @@
                                 {{ str_pad($indice + 1, 2, '0', STR_PAD_LEFT) }}
                             </td>
                             <td class="px-4 py-3 text-gray-900 dark:text-gray-100 font-medium min-w-72">
-                                {{ data_get($registo, 'disciplina.nome') }}
+                                {{ TextoAcademico::campo($registo['disciplina'] ?? [], 'nome') }}
                                 @if ($anoContexto || $frequencia)
                                     <div class="mt-1 text-xs font-normal text-gray-500">
-                                        {{ $frequencia }}{{ $frequencia && $anoContexto ? ' · ' : '' }}{{ $anoContexto }}
+                                        {{ TextoAcademico::frequencia($frequencia) }}{{ $frequencia && $anoContexto ? ' · ' : '' }}{{ $anoContexto }}
                                     </div>
                                 @endif
                             </td>
@@ -155,7 +156,7 @@
                                 'text-amber-600' => $apresentacaoResultado['estado_visual'] === 'pendente',
                                 'text-gray-500' => $apresentacaoResultado['estado_visual'] === 'neutro',
                             ])>
-                                {{ $descricaoResultado !== '' ? $descricaoResultado : '—' }}
+                                {{ $descricaoResultado !== '' ? TextoAcademico::traduzir($descricaoResultado) : '—' }}
                             </td>
                             <td class="px-4 py-3 text-gray-700 dark:text-gray-300 min-w-64">
                                 {{ $calculo['mensagem'] ?? '' }}
@@ -186,14 +187,7 @@
                     paging: true,
                     perPage: 100,
                     perPageSelect: [20, 25, 30, 50, 70, 100],
-                    labels: {
-                        placeholder: 'Pesquisar por...',
-                        perPage: 'registos por página',
-                        noRows: 'Nenhum registo encontrado',
-                        info: 'Mostrando {start} a {end} de {rows} registos',
-                        previous: 'Anterior',
-                        next: 'Próximo'
-                    }
+                    labels: { ...window.sigaGrelha }
                 });
             }
         });

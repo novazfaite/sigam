@@ -1,8 +1,9 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 @php
     use App\Classes\Tools;
 @endphp
-@section('title', ' - Disciplinas a leccionar')
+@section('title', ' - '.__('Disciplinas a leccionar'))
 
 @section('content')
     <!-- Modal de erro acesso negado-->
@@ -20,7 +21,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -35,7 +36,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="errorModal">Fechar</button>
+                            data-modal-hide="errorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -87,7 +88,9 @@
                 <a href="{{ route('disciplina_a_licionar') }}">{{ __('Tentar novamente') }}</a>
             </p>
         @endif
-        <section class="siga-lista" data-lista-docente aria-label="{{ __('Disciplinas e turmas activas') }}">
+        <section class="siga-lista" data-lista-docente
+                 data-de="{{ __('de') }}" data-registo="{{ __('registo') }}" data-registos="{{ __('registos') }}"
+                 data-nenhum="{{ __('Nenhum registo') }}" aria-label="{{ __('Disciplinas e turmas activas') }}">
             <div class="siga-barra-lista">
                 <label class="siga-busca">
                     @include('partials.icone', ['icone'=>'pesquisa'])
@@ -126,10 +129,10 @@
                                 ['dis_id','Turma','aacdemico','edicao','Frequencia','Periodo','dli_id']);
                             $link = rtrim(config('constants.URL_BASE_Home'), '/').'/professor/turma_professor/'.implode('/', $partes);
                         @endphp
-                        <tr data-ano="{{ $disciplina['aacdemico'] }}" data-disciplina="{{ $disciplina['Disciplina'] }}"
-                            data-codigo="{{ $disciplina['codigo_turma'] ?? '' }}" data-turma="{{ $disciplina['Turma'] }}" data-periodo="{{ $disciplina['Periodo'] }}"
-                            data-semestre="{{ $disciplina['Semestre'] }}">
-                            <th scope="row">{{ $disciplina['Disciplina'] }}</th>
+                        <tr data-ano="{{ $disciplina['aacdemico'] }}" data-disciplina="{{ TextoAcademico::campo($disciplina, 'Disciplina') }}"
+                            data-codigo="{{ $disciplina['codigo_turma'] ?? '' }}" data-turma="{{ TextoAcademico::campo($disciplina, 'Turma') }}" data-periodo="{{ TextoAcademico::campo($disciplina, 'Periodo') }}"
+                            data-semestre="{{ TextoAcademico::campo($disciplina, 'Semestre') }}">
+                            <th scope="row">{{ TextoAcademico::campo($disciplina, 'Disciplina') }}</th>
                             <td data-legenda="{{ __('Cód. turma') }}">
                                 @if (($disciplina['codigo_turma'] ?? '') !== '')
                                     <strong class="siga-codigo-turma"><span class="sr-only">{{ __('Código') }} </span>{{ $disciplina['codigo_turma'] }}</strong>
@@ -137,11 +140,11 @@
                                     <small title="{{ __('Confirme a turma pelo nome, ano académico, edição e período.') }}">{{ !empty($codigosIndisponiveis) ? __('Indisponível') : __('Por confirmar') }}</small>
                                 @endif
                             </td>
-                            <td data-legenda="{{ __('Turma') }}"><a class="siga-turma-link" href="{{ $link }}">{{ $disciplina['Turma'] }}</a></td>
+                            <td data-legenda="{{ __('Turma') }}"><a class="siga-turma-link" href="{{ $link }}">{{ TextoAcademico::campo($disciplina, 'Turma') }}</a></td>
                             <td data-legenda="{{ __('Ano académico') }}">{{ $disciplina['aacdemico'] }}<small>{{ __('Edição') }} {{ $disciplina['edicao'] }}</small></td>
-                            <td data-legenda="{{ __('Módulo / semestre') }}">{{ $disciplina['Semestre'] }}<small>{{ $disciplina['Frequencia'] }}</small></td>
-                            <td data-legenda="{{ __('Período') }}">{{ $disciplina['Periodo'] }}</td>
-                            <td><a class="siga-ver-turma" href="{{ $link }}" aria-label="{{ __('Abrir turma') }} {{ $disciplina['codigo_turma'] ?? '' }} {{ $disciplina['Turma'] }} · {{ $disciplina['Disciplina'] }}">
+                            <td data-legenda="{{ __('Módulo / semestre') }}">{{ TextoAcademico::campo($disciplina, 'Semestre') }}<small>{{ TextoAcademico::campo($disciplina, 'Frequencia') }}</small></td>
+                            <td data-legenda="{{ __('Período') }}">{{ TextoAcademico::campo($disciplina, 'Periodo') }}</td>
+                            <td><a class="siga-ver-turma" href="{{ $link }}" aria-label="{{ __('Abrir turma') }} {{ $disciplina['codigo_turma'] ?? '' }} {{ TextoAcademico::campo($disciplina, 'Turma') }} · {{ TextoAcademico::campo($disciplina, 'Disciplina') }}">
                                 {{ __('Abrir') }} @include('partials.icone', ['icone'=>'avancar'])
                             </a></td>
                         </tr>

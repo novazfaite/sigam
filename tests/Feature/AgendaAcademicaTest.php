@@ -137,7 +137,8 @@ class AgendaAcademicaTest extends TestCase
         Http::fake(['agenda.example.test/*' => Http::failedConnection('cURL error 28: diagnostico-interno')]);
         $this->withSession($this->sessao('professor'))
             ->getJson('/agenda/consulta?inicio=2026-12-21&fim=2026-12-28&incluir_indicadores=0')
-            ->assertServiceUnavailable()->assertJsonPath('message', 'A Agenda Académica demorou demasiado a responder.')
+            ->assertServiceUnavailable()->assertJsonPath('codigo', 'tempo_esgotado')
+            ->assertJsonPath('message', 'A Agenda Académica demorou demasiado a responder.')
             ->assertDontSeeText('diagnostico-interno');
         Http::assertSentCount(2);
     }
@@ -332,6 +333,55 @@ class AgendaAcademicaTest extends TestCase
             ->assertDontSee('Reservado')->assertJsonPath('data.eventos.0.title', 'Exame');
         Http::assertSentCount(1);
         Http::assertSent(fn (Request $r) => $r['incluir_aniversarios'] === false);
+    }
+
+    public function test_inicio_e_avisos_da_agenda_seguem_a_lingua_da_sessao(): void
+    {
+        Schema::create('events', function ($t) {
+            $t->id();
+        });
+        Http::fake([
+            '*get_edicaoprecadastro' => Http::response(['message' => [['Bonus' => 50, 'Fim' => now()->addDay()->toDateString()]]]),
+            'agenda.example.test/api/agenda/consulta' => Http::response([], 504),
+        ]);
+        foreach ([
+            'en' => ['Invite friends and earn bonuses!', 'Academic performance', 'Next event', 'Try again', 'The academic calendar took too long to respond.'],
+            'es' => ['¡Invite a sus amigos y gane bonificaciones!', 'Rendimiento académico', 'Próximo evento', 'Volver a intentar', 'El calendario académico tardó demasiado en responder.'],
+            'fr' => ['Invitez vos amis et gagnez des primes !', 'Résultats scolaires', 'Prochain événement', 'Réessayer', 'Le calendrier universitaire a mis trop de temps à répondre.'],
+            'pt' => ['Convide amigos e ganhe bónus!', 'Desempenho académico', 'Próximo evento', 'Tentar novamente', 'A Agenda Académica demorou demasiado a responder.'],
+        ] as $lang => [$convite, $academico, $proximo, $repetir, $erro]) {
+            $this->withSession($this->sessao('estudante') + ['locale' => $lang]);
+            $pagina = $this->get('/home')->assertOk()->assertSeeText($convite)->assertSeeText($academico)
+                ->assertSeeText($proximo)->assertSeeText($repetir)->assertSeeText('50')->assertDontSee(':bonus');
+            if ($lang === 'pt') {
+                $pagina->assertDontSee('window.sigaTextosAgenda');
+            } else {
+                $pagina->assertSee('window.sigaTextosAgenda')->assertDontSeeText('Convide amigos e ganhe bónus!');
+                $this->assertSame($repetir, __('agenda')['Tentar novamente']);
+            }
+            $this->getJson('/agenda/consulta?inicio=2026-12-28&fim=2027-01-04')
+                ->assertServiceUnavailable()->assertJsonPath('codigo', 'tempo_esgotado')->assertJsonPath('message', $erro);
+        }
+        Http::assertSentCount(8);
+    }
+
+    public function test_legendas_dos_filtros_nao_mudam_as_chaves_nem_os_acessos(): void
+    {
+        Http::fake(['agenda.example.test/api/agenda/consulta' => Http::response(['status' => true, 'data' => [
+            'indicadores' => [
+                'permissoes' => ['academico' => true, 'financeiro' => false],
+                'opcoes' => [['curso' => 'Mestrado', 'periodo' => 'Diurno']],
+                'carga' => [['disciplina' => 'CONTROLO AUTOMÁTICO I', 'minutos_realizados' => 120]],
+                'bolsa' => 2000,
+            ],
+        ]])]);
+        $this->withSession($this->sessao('funcionario') + ['locale' => 'en'])
+            ->getJson('/agenda/consulta?inicio=2026-12-28&fim=2027-01-04')
+            ->assertOk()->assertJsonPath('data.indicadores.opcoes.0.curso', 'Mestrado')
+            ->assertJsonPath('data.indicadores.carga.0.disciplina', 'CONTROLO AUTOMÁTICO I')
+            ->assertJsonPath('data.indicadores.carga.0.legendas.disciplina', 'Automatic Control I')
+            ->assertJsonPath('data.indicadores.carga.0.minutos_realizados', 120)
+            ->assertJsonMissingPath('data.indicadores.bolsa');
     }
 
     public function test_home_do_docente_junta_eventos_existentes_e_nova_agenda(): void

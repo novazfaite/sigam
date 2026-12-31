@@ -1,3 +1,4 @@
+import { t, idiomaAgenda } from './agenda-idioma.js';
 import { diaIso, diasDepois } from './agenda-eventos.js';
 import { iniciarCarregamento } from './carregamento.js';
 
@@ -5,10 +6,10 @@ import { iniciarCarregamento } from './carregamento.js';
 // de dia inteiro, para não encobrirem as horas das aulas.
 export function prepararAnuncios(dados, horaLocal) {
     const agora = Date.parse(dados.agora);
-    if (!Number.isFinite(agora) || !Array.isArray(dados.anuncios)) throw new Error('Resposta de anúncios inválida.');
+    if (!Number.isFinite(agora) || !Array.isArray(dados.anuncios)) throw new Error(t('Resposta de anúncios inválida.'));
     const avisos = [];
     const eventos = [];
-    const data = new Intl.DateTimeFormat('pt-PT', {dateStyle:'short', timeStyle:'short', timeZone:'UTC'});
+    const data = new Intl.DateTimeFormat(idiomaAgenda === 'pt' ? 'pt-PT' : idiomaAgenda, {dateStyle:'short', timeStyle:'short', timeZone:'UTC'});
     for (const a of dados.anuncios) {
         const inicio = Date.parse(a.inicio);
         const fim = Date.parse(a.fim);
@@ -18,7 +19,7 @@ export function prepararAnuncios(dados, horaLocal) {
         const limite = data.format(new Date(ate));
         if (agora < fim) avisos.push({...a, limite});
         eventos.push({
-            id:a.id, tipo:'Anúncio', title:'Anúncio · ' + a.titulo, allDay:true,
+            id:a.id, tipo:'Anúncio', title:t('Anúncio') + ' · ' + a.titulo, allDay:true,
             start:de.slice(0,10), end:diasDepois(new Date(Date.parse(ate) - 1), 1),
             description:data.format(new Date(de)) + ' – ' + limite + ' · ' + a.texto,
         });
@@ -54,7 +55,7 @@ export function iniciarAnuncios(agenda, calendario, horaLocal) {
             const titulo = document.createElement('summary');
             titulo.textContent = aviso.titulo;
             const prazo = document.createElement('small');
-            prazo.textContent = 'Até ' + aviso.limite;
+            prazo.textContent = t('Até :data', {data: aviso.limite});
             titulo.append(prazo);
             const texto = document.createElement('p');
             texto.textContent = aviso.texto;
@@ -79,7 +80,7 @@ export function iniciarAnuncios(agenda, calendario, horaLocal) {
                 const resposta = await fetch(destino, {
                     headers:{Accept:'application/json'}, cache:'no-store', redirect:'error', signal:leitor.signal,
                 });
-                if (!resposta.ok) throw new Error('Não foi possível consultar os anúncios.');
+                if (!resposta.ok) throw new Error(t('Não foi possível consultar os anúncios.'));
                 const {avisos, eventos} = prepararAnuncios((await resposta.json()).data, horaLocal);
                 if (actual !== leitor) return [];
                 mostrar(avisos, eventos);

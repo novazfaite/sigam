@@ -1,3 +1,5 @@
+import { t } from './agenda-idioma.js';
+
 export const diaIso = data => data.toISOString().slice(0, 10);
 
 export function diasDepois(inicio, dias) {
@@ -13,7 +15,8 @@ export function normalizar(evento, horaLocal, perfil = '') {
     if (!start) return null;
     const allDay = evento.allDay === true || /^\d{4}-\d{2}-\d{2}$/.test(start);
     const tipo = String(evento.tipo || '').trim() || 'Actividade';
-    const titulo = String(evento.title).trim();
+    const tipoVisivel = evento.legendas?.tipo || t(tipo);
+    const titulo = String(evento.legendas?.title || evento.title).trim();
     const jaIdentificado = titulo.toLocaleLowerCase().startsWith(tipo.toLocaleLowerCase() + ' ');
     const cores = { Teste:'#855014', Exame:'#673985' };
     const cor = cores[tipo];
@@ -21,9 +24,11 @@ export function normalizar(evento, horaLocal, perfil = '') {
     const fim = allDay ? (end && end.slice(0,10) > inicio ? end.slice(0,10) : diasDepois(inicio,1)) : end;
     const turma = perfil === 'professor' && ['Aula','Teste','Exame'].includes(tipo)
         ? String(evento.codigo_turma ?? '').trim() || String(evento.turma ?? '').trim() : '';
-    const referencia = turma && !/^turma\b/i.test(turma) ? 'Turma ' + turma : turma;
-    const assunto = jaIdentificado ? titulo : tipo + ' · ' + titulo;
-    const title = referencia ? [tipo, referencia, jaIdentificado ? titulo.slice(tipo.length).replace(/^[\s·-]+/, '') : titulo]
+    const grupo = evento.legendas?.rotuloTurma || t('Turma');
+    const referencia = turma && /^turma\b/i.test(turma) ? turma.replace(/^turma\b/i, grupo)
+        : turma ? grupo + ' ' + turma : '';
+    const assunto = jaIdentificado ? tipoVisivel + titulo.slice(tipo.length) : tipoVisivel + ' · ' + titulo;
+    const title = referencia ? [tipoVisivel, referencia, jaIdentificado ? titulo.slice(tipo.length).replace(/^[\s·-]+/, '') : titulo]
         .filter(Boolean).join(' · ') : assunto;
     return { ...evento, ...(cor ? {color:cor, textColor:'#fff'} : {}), tipo, title,
         id: evento.id == null ? undefined : String(evento.id), start:inicio, end:fim, allDay };
@@ -77,10 +82,23 @@ export function pedidosAgenda(consultar, hoje, inicio, fim, filtros) {
     const fimResumo = diasDepois(hoje, 90);
     const partilhar = inicio >= diasDepois(hoje, -5) && fim <= fimResumo;
     const resumo = consultar(partilhar && inicio < hoje ? inicio : hoje, fimResumo, true, filtros);
-    return { resumo, eventos: partilhar ? resumo : consultar(inicio, fim, false) };
+    return partilhar
+        ? { resumo, eventos: resumo, periodoVisivel: () => consultar(inicio, fim, false) }
+        : { resumo, eventos: consultar(inicio, fim, false) };
+}
+
+// Se os 90 dias com indicadores excederem o prazo, pedir apenas a vista
+// actual uma vez. O resumo continua com o seu próprio aviso e botão.
+export async function eventosVisiveis(pedidos, actual) {
+    try {
+        return await pedidos.eventos;
+    } catch (erro) {
+        if (!pedidos.periodoVisivel || !erro.tempoEsgotado || !actual()) throw erro;
+        return pedidos.periodoVisivel();
+    }
 }
 
 export function avisoAgenda(resumo, eventos) {
     if (resumo && resumo === eventos) return resumo;
-    return [resumo && 'Resumo e indicadores — ' + resumo, eventos && 'Calendário — ' + eventos].filter(Boolean).join(' ');
+    return [resumo && t('Resumo e indicadores') + ' — ' + resumo, eventos && t('Calendário') + ' — ' + eventos].filter(Boolean).join(' ');
 }

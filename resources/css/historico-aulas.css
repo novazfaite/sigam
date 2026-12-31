@@ -19,6 +19,9 @@
 .hist-estado { justify-self:start; font-size:.78rem; padding:.28rem .6rem; border-radius:1rem; color:var(--siga-texto); background:var(--siga-base,#eff3f6); }
 .hist-estado[data-confirmada] { background:var(--siga-realce,#def5ef); color:var(--siga-verde); }
 .hist-abrir { justify-content:center; border-radius:.58rem; border:1px solid var(--siga-borda); padding:.64rem .86rem; }
+.hist-acoes { display:grid; gap:.45rem; }
+.hist-acoes [data-estado="Pendente"],.hist-acoes [data-estado="Devolvido"] { background:var(--siga-verde); color:var(--siga-base,white); }
+.hist-acoes [data-estado="Pendente"]:hover,.hist-acoes [data-estado="Devolvido"]:hover { filter:brightness(.91); }
 .hist-abrir:hover { background:var(--siga-suave); }
 .hist-paginas { justify-content:center; }
 @media(max-width:1100px) {
@@ -26,11 +29,12 @@
     .hist-data { grid-column:1; grid-row:1; display:flex; flex-wrap:wrap; gap:.25rem .65rem; align-items:center; }
     .hist-estado { grid-column:2; grid-row:1; justify-self:end; }
     .hist-aula { grid-column:1; }
-    .hist-abrir { justify-self:end; }
+    .hist-acoes { justify-self:end; }
 }
 @media(max-width:610px) {
     .hist-filtros label:first-of-type,.hist-filtros label { max-width:100%; flex:1 1 100%; }
-    .hist-aula,.hist-abrir { grid-column:1/-1; }
-    .hist-abrir { justify-self:stretch; }
+    .hist-aula,.hist-acoes { grid-column:1/-1; }
+    .hist-acoes { justify-self:stretch; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); }
+    .hist-estado { max-width:10rem; }
     .hist-recursos { gap:.35rem .7rem; }
 }

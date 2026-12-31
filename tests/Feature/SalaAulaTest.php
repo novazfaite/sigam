@@ -51,15 +51,93 @@ final class SalaAulaTest extends TestCase
                     if ($perfil === 'professor') {
                         $view->assertSee('data-sala-form="material"', false)->assertSee('data-sala-form="tarefa"', false)
                             ->assertSee('data-sala-remocao', false)->assertSee('agenda/sala/remover?vista_agenda=professor', false)
-                            ->assertSee('Seleccione uma aula futura');
+                            ->assertSee('Seleccione uma aula futura')->assertSee('data-sala-sumario', false)
+                            ->assertSee('data-sumario-form', false)->assertSee('agenda/sala/sumario?vista_agenda=professor', false);
                     } else {
                         $view->assertDontSee('data-sala-form="material"', false)->assertDontSee('data-sala-form="tarefa"', false)
                             ->assertDontSee('data-sala-remocao', false)->assertDontSee('agenda/sala/remover', false)
-                            ->assertDontSee('Seleccione uma aula futura');
+                            ->assertDontSee('Seleccione uma aula futura')->assertDontSee('data-sumario-form', false)
+                            ->assertDontSee('agenda/sala/sumario', false);
                     }
                 }
             }
         }
+    }
+
+    public function test_sumario_so_aceita_o_docente_titular_e_exige_dados_coerentes(): void
+    {
+        $rota = '/agenda/sala/sumario';
+        $dados = ['evento_id'=>5,'versao'=>0,'situacao'=>'Dada','minutos'=>45,'sumario'=>'As funções.'];
+        $this->getJson($rota.'?evento_id=5')->assertUnauthorized();
+        $this->postJson($rota, $dados)->assertUnauthorized();
+        foreach ([['professor',true],['estudante',false],['funcionario',false]] as [$perfil,$representacao]) {
+            $this->entrar($perfil, $representacao);
+            $this->getJson($rota.'?evento_id=5&vista_agenda=professor')->assertForbidden();
+            $this->postJson($rota, $dados)->assertForbidden();
+        }
+        $this->entrar('professor');
+        foreach ([['evento_id'=>0],['versao'=>null],['versao'=>-1],['situacao'=>'Confirmado'],
+            ['sumario'=>' '],['sumario'=>str_repeat('a',4001)],['minutos'=>0],['situacao'=>'Parcial'],
+            ['situacao'=>'Parcial','justificacao'=>'Teste','minutos'=>0],
+            ['situacao'=>'NaoDada','minutos'=>0],['situacao'=>'NaoDada','justificacao'=>'Teste']] as $alteracao) {
+            $this->postJson($rota, $alteracao + $dados)->assertUnprocessable();
+        }
+        Http::assertNothingSent();
+    }
+
+    public function test_consulta_corrige_e_reenvia_sumario_sem_poder_confirmar_ou_trocar_de_aula(): void
+    {
+        $rota = '/agenda/sala/sumario';
+        $aula = ['evento_id'=>5,'duracao'=>45,'versao'=>2,'situacao'=>'Parcial','minutos'=>35,
+            'sumario'=>'As funções.','justificacao'=>'Avaria','observacao'=>'Indique o exercício.'];
+        Http::fake([self::API.'/sumario' => Http::sequence()
+            ->push(['status'=>true,'data'=>['estado'=>'Devolvido','pode_submeter'=>true,'privado'=>'interno'] + $aula])
+            ->push(['status'=>true,'data'=>['estado'=>'Submetido','pode_submeter'=>false,'versao'=>3] + $aula])
+            ->push(['status'=>false,'message'=>'interno'],409)
+            ->push(['status'=>true,'data'=>['evento_id'=>9,'estado'=>'Confirmado','pode_submeter'=>false] + $aula])
+            ->push(['status'=>true,'data'=>['estado'=>'Confirmado','pode_submeter'=>true] + $aula])]);
+        $this->entrar('professor');
+        $this->getJson($rota.'?evento_id=5&acao=Submeter')->assertOk()->assertDontSee('interno')
+            ->assertHeader('Cache-Control','no-store, private')->assertJsonPath('data.pode_submeter',true)
+            ->assertJsonPath('data.observacao','Indique o exercício.');
+        Http::assertSent(fn(Request $r) => $r->method()==='POST' && $r['acao']==='Consultar');
+        $post = ['versao'=>'2','minutos'=>'35','sumario'=>'As funções. Exercício 1.','email'=>'outra',
+            'perfil'=>'estudante','acao'=>'Confirmar','estado'=>'Confirmado'] + $aula;
+        $this->postJson($rota,$post)->assertOk()->assertJsonPath('data.estado','Submetido')
+            ->assertJsonPath('data.versao',3)->assertJsonPath('data.pode_submeter',false);
+        Http::assertSent(fn(Request $r) => $r->url()===self::API.'/sumario' && $r['acao']==='Submeter'
+            && $r['email']==='conta@example.test' && $r['perfil']==='professor' && $r['versao']===2
+            && $r['minutos']===35 && $r['sumario']===$post['sumario'] && !isset($r['estado'],$r['observacao'],$r['duracao']));
+        $this->postJson($rota,$post)->assertConflict()->assertDontSee('interno');
+        $this->getJson($rota.'?evento_id=5')->assertStatus(503);
+        $this->getJson($rota.'?evento_id=5')->assertOk()->assertJsonPath('data.pode_submeter',false);
+    }
+
+    public function test_nao_dada_exige_justificacao_e_envia_zero_minutos_sem_sumario(): void
+    {
+        $aula = ['evento_id'=>5,'situacao'=>'NaoDada','minutos'=>0,'justificacao'=>'Interrupção da energia.'];
+        Http::fake([self::API.'/sumario'=>Http::response(['status'=>true,
+            'data'=>['estado'=>'Submetido','pode_submeter'=>false,'duracao'=>45,'versao'=>1] + $aula])]);
+        $this->entrar('professor');
+        $this->postJson('/agenda/sala/sumario', ['versao'=>0] + $aula)->assertOk();
+        Http::assertSent(fn(Request $r)=> $r['situacao']==='NaoDada' && $r['minutos']===0
+            && $r['justificacao']===$aula['justificacao'] && empty($r['sumario']));
+    }
+
+    public function test_historico_indica_sumarios_devolvidos_so_ao_docente(): void
+    {
+        $aula = ['evento_id'=>5,'disciplina'=>'Álgebra','turma'=>'T1','sala'=>'A1','estado'=>'Previsto',
+            'inicio'=>'2026-02-14T08:30:00Z','fim'=>'2026-02-14T09:10:00Z','mensagens'=>0,'tarefas'=>0,'materiais'=>0];
+        Http::fake([self::API.'/historico'=>Http::response(['status'=>true,'data'=>['mais'=>false,'aulas'=>[
+            ['estado_sumario'=>'Devolvido'] + $aula,
+            ['evento_id'=>6,'estado_sumario'=>'Confirmado','situacao'=>'NaoDada'] + $aula,
+        ]]])]);
+        $this->entrar('professor');
+        $this->get('/agenda/historico')->assertOk()->assertSee('Corrigir sumário')->assertSee('Ver sumário')
+            ->assertSee('data-abrir-sumario="5"',false)->assertSee('Devolvido para correcção')->assertSee('Não dada');
+        $this->entrar('estudante');
+        $this->get('/agenda/historico')->assertOk()->assertDontSee('Devolvido')->assertDontSee('data-abrir-sumario',false)
+            ->assertDontSee('data-sumario-form',false)->assertSee('Não dada');
     }
 
     public function test_preparacao_apenas_com_permissao_da_api_para_o_docente_da_aula(): void

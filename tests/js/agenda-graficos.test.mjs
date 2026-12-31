@@ -1,3 +1,4 @@
+import { t } from '../../resources/js/agenda-idioma.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {resumoDisciplinas,linhasEstudante,chaveTurma,linhasAcademicas,linhasFinanceiras,escalaMedidas} from '../../resources/js/agenda-graficos.js';
@@ -62,4 +63,24 @@ test('se a consulta de movimentos falhar, os valores da Agenda continuam dispon�
     assert.match(movimentos.contexto,/temporariamente indisponível/);
     assert.deepEqual(movimentos.medidas.map(m=>m.valor),[null,null]);
     assert.equal(linhasFinanceiras(dados,false,false).length,1);
+});
+
+test('as legendas e os números mudam de apresentação sem alterar a chave da turma', () => {
+    globalThis.sigaTextosAgenda = {
+        'Edição :numero':'Intake :numero', ':numero disciplinas':':numero subjects',
+        ':total no plano curricular':':total in the curriculum', 'Aprovações':'Passes',
+    };
+    try {
+        const turma = {...a, legendas:{curso:'Management',periodo:'Daytime'}};
+        assert.equal(chaveTurma(turma), chaveTurma(a));
+        const [linha] = linhasAcademicas({turmas_docente:[turma]}, true, 'resultados', '');
+        assert.match(linha.contexto, /Management · 2026 · Intake 1 · Daytime/);
+        assert.equal(linha.medidas[0].nome, 'Passes');
+        assert.equal(linha.medidas[0].valor, 16);
+        assert.equal(resumoDisciplinas({disciplinas_plano:3},true), '3 subjects in the curriculum');
+        assert.equal(t('Texto livre :nome'), 'Texto livre :nome');
+        assert.equal(t('constructor'), 'constructor');
+    } finally {
+        delete globalThis.sigaTextosAgenda;
+    }
 });

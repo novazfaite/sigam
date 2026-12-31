@@ -1,3 +1,4 @@
+@use('App\Support\TextoAcademico')
 @php
     $registos = $pauta['registos'] ?? [];
     $componentes = $pauta['componentes'] ?? [];
@@ -31,13 +32,13 @@
 
 <div class="mx-4 mb-4 rounded-md border border-gray-200 bg-white p-4">
     <div class="grid grid-cols-1 gap-2 text-sm md:grid-cols-2 xl:grid-cols-4">
-        <div><span class="font-semibold">Curso:</span> {{ $cursoPauta['nome'] ?? '-' }}</div>
-        <div><span class="font-semibold">Turma:</span> {{ $cursoPauta['turma'] ?? '-' }}</div>
-        <div><span class="font-semibold">Disciplina:</span> {{ $disciplinaPauta['nome'] ?? '-' }}</div>
-        <div><span class="font-semibold">Regra:</span> {{ $pauta['regra']['nome'] ?? 'Sem regra' }}</div>
+        <div><span class="font-semibold">{{ __('Curso') }}:</span> {{ TextoAcademico::campo($cursoPauta, 'nome') ?: '-' }}</div>
+        <div><span class="font-semibold">{{ __('Turma') }}:</span> {{ TextoAcademico::campo($cursoPauta, 'turma') ?: '-' }}</div>
+        <div><span class="font-semibold">{{ __('Disciplina') }}:</span> {{ TextoAcademico::campo($disciplinaPauta, 'nome') ?: '-' }}</div>
+        <div><span class="font-semibold">{{ __('Regra') }}:</span> {{ $pauta['regra']['nome'] ?? 'Sem regra' }}</div>
         @if ($autorizacaoSeleccionada)
             <div title="Autorização válida de {{ $autorizacaoSeleccionada['inicio'] ?? '-' }} até {{ $autorizacaoSeleccionada['termino'] ?? '-' }}.">
-                <span class="font-semibold">Autorização:</span>
+                <span class="font-semibold">{{ __('Autorização') }}:</span>
                 {{ ucfirst(strtolower($autorizacaoSeleccionada['tipo'] ?? '')) }}
                 — até {{ substr((string) ($autorizacaoSeleccionada['termino'] ?? '-'), 0, 16) }}
             </div>
@@ -55,7 +56,7 @@
             <a href="{{ request()->fullUrlWithQuery(['componente' => $componente['codigo']]) }}"
                title="Peso: {{ $componente['peso'] ?? '-' }}; nota mínima: {{ $componente['nota_minima'] ?? '-' }}; autorização: {{ $autorizacao['tipo'] ?? '-' }}; válida até: {{ $autorizacao['termino'] ?? '-' }}"
                class="whitespace-nowrap rounded-md px-4 py-2 text-sm font-medium {{ $activa ? 'bg-cyan-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200' }}">
-                {{ $componente['descricao'] }}
+                {{ TextoAcademico::campo($componente, 'descricao') }}
             </a>
         @endforeach
     </div>
@@ -81,20 +82,20 @@
         <table id="search-table" class="mx-auto w-full min-w-max text-left">
             <thead>
                 <tr class="border-b text-sm text-gray-900 md:text-base">
-                    <th class="px-3 py-2 font-medium uppercase">N/O</th>
-                    <th class="px-3 py-2 font-medium uppercase">N.º</th>
-                    <th class="px-3 py-2 font-medium uppercase">Nome completo</th>
+                    <th class="px-3 py-2 font-medium uppercase">{{ __('N/O') }}</th>
+                    <th class="px-3 py-2 font-medium uppercase">{{ __('N.º') }}</th>
+                    <th class="px-3 py-2 font-medium uppercase">{{ __('Nome completo') }}</th>
                     @foreach ($componentes as $componente)
                         <th class="px-3 py-2 text-center font-medium uppercase {{ $componente['codigo'] === $codigoSeleccionado ? 'bg-cyan-50' : '' }}">
-                            {{ $componente['descricao'] }}
+                            {{ TextoAcademico::campo($componente, 'descricao') }}
                         </th>
                     @endforeach
-                    <th class="px-3 py-2 text-center font-medium uppercase">M. frequência</th>
+                    <th class="px-3 py-2 text-center font-medium uppercase">{{ __('M. frequência') }}</th>
                     @if ($mostrarMediaFinal)
-                        <th class="px-3 py-2 text-center font-medium uppercase">M. final</th>
+                        <th class="px-3 py-2 text-center font-medium uppercase">{{ __('M. final') }}</th>
                     @endif
-                    <th class="px-3 py-2 font-medium uppercase">Resultado</th>
-                    <th class="px-3 py-2 font-medium uppercase">Observação</th>
+                    <th class="px-3 py-2 font-medium uppercase">{{ __('Resultado') }}</th>
+                    <th class="px-3 py-2 font-medium uppercase">{{ __('Observação') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 text-sm md:text-base">
@@ -146,7 +147,7 @@
                                            autocomplete="off"
                                            name="notas[{{ $indice }}][nota]"
                                            value="{{ $temNotaSeleccionada ? number_format((float) $notaSeleccionada, 2, '.', '') : '' }}"
-                                           aria-label="{{ $componente['descricao'] }} de {{ $registo['estudante']['nome'] ?? 'estudante' }}"
+                                           aria-label="{{ TextoAcademico::campo($componente, 'descricao') }} de {{ $registo['estudante']['nome'] ?? 'estudante' }}"
                                            title="Introduza uma nota entre 0 e 20. Zero é uma nota válida."
                                            class="mx-auto block w-24 rounded-md border border-gray-300 bg-white px-2 py-2 text-center text-sm focus:border-cyan-500 focus:ring-cyan-500 disabled:cursor-not-allowed disabled:bg-gray-100"
                                            {{ $podeLancar ? '' : 'disabled' }}>
@@ -158,7 +159,7 @@
                                                    name="notas[{{ $indice }}][remover]"
                                                    value="1"
                                                    {{ ($permissoes['pode_remover'] ?? false) ? '' : 'disabled' }}>
-                                            Remover
+                                            {{ __('Remover') }}
                                         </label>
                                     @endif
 
@@ -190,7 +191,7 @@
                             'text-amber-600' => $apresentacaoResultado['estado_visual'] === 'pendente',
                             'text-gray-500' => $apresentacaoResultado['estado_visual'] === 'neutro',
                         ])>
-                            {{ $resultado !== '' ? $resultado : '—' }}
+                            {{ $resultado !== '' ? TextoAcademico::traduzir($resultado) : '—' }}
                         </td>
                         <td class="px-3 py-3 text-gray-600">
                             {{ $observacao !== '' ? $observacao : '—' }}
@@ -199,7 +200,7 @@
                 @empty
                     <tr>
                         <td colspan="20" class="px-4 py-8 text-center text-gray-500">
-                            Não existem estudantes para apresentar.
+                            {{ __('Não existem estudantes para apresentar.') }}
                         </td>
                     </tr>
                 @endforelse
@@ -211,7 +212,7 @@
         <div class="text-sm text-gray-600">
             {{ count($registos) }} estudante(s).
             @if ($codigoSeleccionado !== '')
-                A guardar: <strong>{{ $pauta['componente_seleccionado']['descricao'] ?? $codigoSeleccionado }}</strong>.
+                A guardar: <strong>{{ TextoAcademico::traduzir($pauta['componente_seleccionado']['descricao'] ?? $codigoSeleccionado) }}</strong>.
             @else
                 Pauta em modo de consulta.
             @endif
@@ -220,7 +221,7 @@
             <button type="submit"
                     id="btn-guardar-notas"
                     class="rounded-md bg-cyan-600 px-6 py-2 font-medium text-white hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                Guardar componente
+                {{ __('Guardar componente') }}
             </button>
         @endif
     </div>
@@ -236,8 +237,8 @@
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
         </svg>
-        <div class="font-semibold text-gray-900">A processar as notas…</div>
-        <div class="mt-1 text-sm text-gray-500">Por favor aguarde.</div>
+        <div class="font-semibold text-gray-900">{{ __('A processar as notas…') }}</div>
+        <div class="mt-1 text-sm text-gray-500">{{ __('Por favor aguarde.') }}</div>
     </div>
 </div>
 

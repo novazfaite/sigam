@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\AtendimentoController;
 use App\Http\Controllers\EMolaController;
 use App\Http\Controllers\Estudante;
 use App\Http\Controllers\LanguageController;
@@ -15,6 +16,19 @@ use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\MovitelCallbackController;
 
 Route::middleware([SetLocale::class])->group(function () {
+    Route::prefix('{perfilAgenda}/atendimento/{area}')
+        ->where(['perfilAgenda' => 'estudante|professor|funcionario', 'area' => 'documentos|suporte'])
+        ->name('atendimento.')->controller(AtendimentoController::class)->group(function () {
+            Route::get('/', 'listar')->name('lista');
+            Route::get('contacto', 'contacto')->name('contacto');
+            Route::match(['get', 'post'], 'novo', 'novo')->name('novo');
+            Route::post('criar', 'criar')->name('criar');
+            Route::get('{id}', 'detalhe')->whereNumber('id')->name('detalhe');
+            Route::get('{id}/anexo', 'anexo')->whereNumber('id')->name('anexo');
+            Route::post('{id}/{accao}', 'responder')->whereNumber('id')
+                ->whereIn('accao', ['responder', 'reabrir'])->name('responder');
+        });
+
     Route::get('/agenda/historico', [\App\Http\Controllers\SalaAulaController::class, 'historico'])->name('agenda.historico');
     Route::get('/agenda/anuncios', [\App\Http\Controllers\AgendaAcademica::class, 'anuncios'])->name('agenda.anuncios');
     Route::get('/agenda/consulta', [\App\Http\Controllers\AgendaAcademica::class, 'consulta'])->name('agenda.consulta');
@@ -167,6 +181,8 @@ Route::post('/movitel/callback', [MovitelCallbackController::class, 'handleCallb
 
 Route::prefix('agenda/sala')->name('agenda.sala.')->controller(\App\Http\Controllers\SalaAulaController::class)->group(function () {
     Route::get('/', 'consultar')->name('consultar');
+    Route::get('sumario', 'sumario')->name('sumario');
+    Route::post('sumario', 'sumario')->name('submeter');
     Route::post('mensagem', 'mensagem')->name('mensagem');
     Route::post('tarefa', 'tarefa')->name('tarefa');
     Route::post('material', 'material')->name('material');

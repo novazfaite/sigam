@@ -1,6 +1,8 @@
+import { t, idiomaAgenda } from './agenda-idioma.js';
 import {textoPesquisa} from './turmas-docente.js';
-const numeros = new Intl.NumberFormat('pt-PT', {maximumFractionDigits:2});
-const dinheiro = new Intl.NumberFormat('pt-PT', {minimumFractionDigits:2, maximumFractionDigits:2});
+export const localAgenda = {pt:'pt-PT', en:'en-GB', es:'es-ES', fr:'fr-FR'}[idiomaAgenda] || 'pt-PT';
+const numeros = new Intl.NumberFormat(localAgenda, {maximumFractionDigits:2});
+const dinheiro = new Intl.NumberFormat(localAgenda, {minimumFractionDigits:2, maximumFractionDigits:2});
 
 export function numero(valor) {
     if (valor == null || typeof valor === 'boolean' || String(valor).trim() === '') return null;
@@ -21,10 +23,20 @@ export function chaveTurma(t) {
     return JSON.stringify([t.turma_id, t.turma, t.curso, t.ano_academico, t.edicao, t.periodo, t.frequencia]);
 }
 
-function contexto(t) {
-    const nome = textoPesquisa(t.turma ?? '');
-    const curso = textoPesquisa(t.curso ?? '');
-    return [nome.startsWith(curso) ? null : t.curso, t.ano_academico, t.edicao ? 'Edição '+t.edicao : null, t.periodo, t.frequencia].filter(v => v != null && v !== '').join(' · ');
+export function anoAgenda(valor) {
+    const ano = String(valor ?? '').trim().match(/^(\d+)\s*\.?[º°oª]?\s*(?:ano)?$/iu);
+    if (idiomaAgenda === 'pt' || !ano) return valor;
+    return ano[1] === '1' ? t('1º ano') : t(':numeroº ano', {numero:ano[1]});
+}
+
+export function contarDisciplinas(n) {
+    return t(n === 1 ? ':numero disciplina' : ':numero disciplinas', {numero:numeros.format(n)});
+}
+
+function contexto(turma) {
+    const nome = textoPesquisa(turma.turma ?? '');
+    const curso = textoPesquisa(turma.curso ?? '');
+    return [nome.startsWith(curso) ? null : turma.legendas?.curso ?? turma.curso, turma.ano_academico, turma.edicao ? t('Edição :numero', {numero:turma.edicao}) : null, turma.legendas?.periodo ?? t(turma.periodo), anoAgenda(turma.frequencia)].filter(v => v != null && v !== '').join(' · ');
 }
 
 export function linhasAcademicas(indicadores, docente, metrica, filtro) {
@@ -32,51 +44,51 @@ export function linhasAcademicas(indicadores, docente, metrica, filtro) {
     if (metrica === 'carga' && !turmas.length) return [];
     const turmasVisiveis = turmas.filter(t => !filtro || chaveTurma(t) === filtro);
     const grupos = turmas.length ? turmasVisiveis : [indicadores];
-    return grupos.map(t => {
-        const nome = turmas.length ? (t.turma || t.turma_id || 'Turma') : '';
-        const disciplinas = numero(t.disciplinas);
-        const p = numero(t.percentagem_carga);
+    return grupos.map(turma => {
+        const nome = turmas.length ? (turma.turma || turma.turma_id || t('Turma')) : '';
+        const disciplinas = numero(turma.disciplinas);
+        const p = numero(turma.percentagem_carga);
         return {
-            nome, contexto:turmas.length ? contexto(t) : '',
-            nota:turmas.length && disciplinas != null ? numeros.format(disciplinas)+(disciplinas === 1 ? ' disciplina' : ' disciplinas') : '',
-            percentagem:metrica === 'carga' && p != null ? numeros.format(p)+'% da carga realizada' : '',
-            medidas:metrica === 'carga' ? [medida('Previstas',horas(t.minutos_previstos),'previstas','h'),medida('Confirmadas',horas(t.minutos_realizados),'confirmadas','h')]
-                : [medida('Aprovações',t.aprovadas,'aprovadas'),medida('Reprovações',t.reprovadas,'reprovadas')],
+            nome, contexto:turmas.length ? contexto(turma) : '',
+            nota:turmas.length && disciplinas != null ? contarDisciplinas(disciplinas) : '',
+            percentagem:metrica === 'carga' && p != null ? t(':valor% da carga realizada', {valor:numeros.format(p)}) : '',
+            medidas:metrica === 'carga' ? [medida(t('Previstas'),horas(turma.minutos_previstos),'previstas','h'),medida(t('Confirmadas'),horas(turma.minutos_realizados),'confirmadas','h')]
+                : [medida(t('Aprovações'),turma.aprovadas,'aprovadas'),medida(t('Reprovações'),turma.reprovadas,'reprovadas')],
         };
     });
 }
 
 export function resumoDisciplinas(dados, estudante) {
     const n = numero(estudante ? dados.disciplinas_plano : dados.disciplinas);
-    if (n === null) return estudante ? 'Total do plano curricular indisponível' : 'Total de disciplinas indisponível';
-    return numeros.format(n) + (n === 1 ? ' disciplina' : ' disciplinas') + (estudante ? ' no plano curricular' : ' no total');
+    if (n === null) return estudante ? t('Total do plano curricular indisponível') : t('Total de disciplinas indisponível');
+    return t(estudante ? ':total no plano curricular' : ':total no total', {total:contarDisciplinas(n)});
 }
 
 export function linhasEstudante(i) {
     const medidas = [
-        medida('Plano curricular',i.disciplinas_plano,'previstas'),
-        medida('Associadas a turmas',i.disciplinas,'confirmadas'),
-        medida('Aprovadas',i.aprovadas,'aprovadas'),
-        medida('Reprovadas',i.reprovadas,'reprovadas'),
+        medida(t('Plano curricular'),i.disciplinas_plano,'previstas'),
+        medida(t('Associadas a turmas'),i.disciplinas,'confirmadas'),
+        medida(t('Aprovadas'),i.aprovadas,'aprovadas'),
+        medida(t('Reprovadas'),i.reprovadas,'reprovadas'),
     ];
     return [{medidas}];
 }
 
 export function linhasFinanceiras(i, docente, estudante = false) {
     if (docente) return [];
-    const itens = [medida('Propinas pagas',i.propinas_pagas,'confirmadas','MZN'),medida('Propinas a pagar',i.propinas_a_pagar,'reprovadas','MZN'),
-        medida('Saldo da bolsa',i.bolsa,'previstas','MZN')];
-    for (const [chave,nome] of [['documentos_mistos_pagos','Matrícula e propina pagas em conjunto'],['documentos_mistos_a_pagar','Matrícula e propina a pagar em conjunto']]) {
+    const itens = [medida(t('Propinas pagas'),i.propinas_pagas,'confirmadas','MZN'),medida(t('Propinas a pagar'),i.propinas_a_pagar,'reprovadas','MZN'),
+        medida(t('Saldo da bolsa'),i.bolsa,'previstas','MZN')];
+    for (const [chave,nome] of [['documentos_mistos_pagos',t('Matrícula e propina pagas em conjunto')],['documentos_mistos_a_pagar',t('Matrícula e propina a pagar em conjunto')]]) {
         const valor = numero(i[chave]);
         if (valor !== null && valor !== 0) itens.push(medida(nome,valor,'mistos','MZN'));
     }
-    const movimentos = [medida('Pagos',i.movimentos_pagos,'confirmadas','MZN'),
-        medida('Por pagar',i.movimentos_por_pagar,'reprovadas','MZN')];
+    const movimentos = [medida(t('Pagos'),i.movimentos_pagos,'confirmadas','MZN'),
+        medida(t('Por pagar'),i.movimentos_por_pagar,'reprovadas','MZN')];
     const grupos = itens.some(m => m.valor !== null) ? [{medidas:itens}] : [];
     const comMovimentos = movimentos.some(m => m.valor !== null);
     if (comMovimentos || (estudante && grupos.length)) {
-        grupos.push({nome:'Todos os movimentos',medidas:movimentos,
-            contexto:comMovimentos ? 'Incluem propinas e adições de fundos.' : 'O resumo dos movimentos está temporariamente indisponível.'});
+        grupos.push({nome:t('Todos os movimentos'),medidas:movimentos,
+            contexto:comMovimentos ? t('Incluem propinas e adições de fundos.') : t('O resumo dos movimentos está temporariamente indisponível.')});
     }
     return grupos;
 }
@@ -97,7 +109,7 @@ function elemento(tag, classe, texto) {
 }
 
 function rotuloMedida(m) {
-    if (m.valor === null) return 'Indisponível';
+    if (m.valor === null) return t('Indisponível');
     return (m.unidade === 'MZN' ? dinheiro : numeros).format(m.valor) + (m.unidade ? ' '+m.unidade : '');
 }
 
@@ -116,7 +128,7 @@ export function desenhar(alvo, grupos, vazio, unidade) {
     if (grupos.length > 3) {
         lista.tabIndex = 0;
         lista.setAttribute('role','region');
-        lista.setAttribute('aria-label','Comparação por turma');
+        lista.setAttribute('aria-label',t('Comparação por turma'));
     }
     for (const grupo of grupos) {
         const secao = elemento('div','agenda-grupo');
@@ -227,8 +239,8 @@ function iniciarEscolha(agenda, filtro) {
             opcoes.append(botao);
             filtro.add(new Option([nome,info].filter(Boolean).join(' · '),valor));
         }
-        adicionar('', 'Todas as turmas activas', '');
-        for (const t of turmas) adicionar(chaveTurma(t), t.turma || t.turma_id || 'Turma', contexto(t));
+        adicionar('', t('Todas as turmas activas'), '');
+        for (const turma of turmas) adicionar(chaveTurma(turma), turma.turma || turma.turma_id || t('Turma'), contexto(turma));
         if (turmas.some(t => chaveTurma(t) === anterior)) filtro.value = anterior;
         assinalar();
         pesquisar();
@@ -251,16 +263,16 @@ export function iniciarGraficos(agenda, horaLocal, formatarData) {
         }
         const linhas = estudante ? linhasEstudante(dados) : linhasAcademicas(dados,docente,'resultados',filtro?.value);
         const semTurmas = docente && numero(dados.disciplinas) === 0 && !dados.turmas_docente?.length;
-        desenhar(campo('academico'),linhas,semTurmas ? 'Sem turmas activas atribuídas a este docente.' : 'Sem resultados publicados para esta selecção.',
-            estudante ? 'Número de disciplinas' : 'Resultados por estudante e disciplina');
+        desenhar(campo('academico'),linhas,semTurmas ? t('Sem turmas activas atribuídas a este docente.') : t('Sem resultados publicados para esta selecção.'),
+            estudante ? t('Número de disciplinas') : t('Resultados por estudante e disciplina'));
         if (docente) {
             desenhar(campo('carga'),linhasAcademicas(dados,true,'carga',filtro.value),
-                'Sem carga horária disponível para esta selecção.', 'Horas lectivas');
+                t('Sem carga horária disponível para esta selecção.'), t('Horas lectivas'));
         }
     }
 
     filtro?.addEventListener('change',academico);
-    return function actualizar(indicadores) {
+    return function actualizar(indicadores, indisponivel = false) {
         dados = indicadores || {};
         const disciplinas = numero(dados.disciplinas);
         campo('disciplinas').textContent = resumoDisciplinas(dados, estudante);
@@ -268,16 +280,25 @@ export function iniciarGraficos(agenda, horaLocal, formatarData) {
             const turmas = Array.isArray(dados.turmas_docente) ? dados.turmas_docente : [];
             actualizarEscolha(turmas);
         }
+        if (indisponivel) {
+            campo('disciplinas').textContent = '';
+            campo('publicacao').hidden = true;
+            if (!docente) campo('bolsa').hidden = true;
+            for (const nome of ['academico', docente ? 'carga' : 'financeiro']) {
+                desenhar(campo(nome), [], t('Não foi possível carregar estes indicadores.'));
+            }
+            return;
+        }
         academico();
         const data = horaLocal(dados.resultados_em);
         const pendente = disciplinas !== null && dados.aprovadas == null && dados.reprovadas == null && (!docente || disciplinas > 0);
-        campo('publicacao').textContent = data ? 'Resultados publicados em '+formatarData.format(new Date(data))+'.' :
-            (pendente ? 'As aprovações e reprovações aguardam a primeira publicação de resultados.' : '');
+        campo('publicacao').textContent = data ? t('Resultados publicados em :data.', {data:formatarData.format(new Date(data))}) :
+            (pendente ? t('As aprovações e reprovações aguardam a primeira publicação de resultados.') : '');
         campo('publicacao').hidden = !campo('publicacao').textContent;
         if (docente) return;
         desenhar(campo('financeiro'),linhasFinanceiras(dados,false,estudante),
-            'Sem indicadores financeiros disponíveis para este perfil.', 'Valor por rubrica');
-        campo('bolsa').textContent = dados.classificacao_bolsa || '';
+            t('Sem indicadores financeiros disponíveis para este perfil.'), t('Valor por rubrica'));
+        campo('bolsa').textContent = dados.classificacao_bolsa ? t(dados.classificacao_bolsa) : '';
         campo('bolsa').hidden = !dados.classificacao_bolsa;
     };
 }

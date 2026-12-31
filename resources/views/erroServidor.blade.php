@@ -39,6 +39,7 @@
         </div>
     </div>
 
+    @include('partials.assistente')
 </body>
 
 </html>

@@ -14,6 +14,11 @@
                 @include('partials.icone', ['icone'=>'livro'])
                 <strong>{{ __('Sala de aula') }}</strong>
                 <span data-sala-estado role="status"></span>
+                @if ($perfilAgenda === 'professor')
+                    <button type="button" data-sala-sumario class="sala-botao" aria-haspopup="dialog" hidden>
+                        {{ __('Sumário da aula') }}
+                    </button>
+                @endif
             </div>
             <h2 id="titulo-sala-aula" data-sala-titulo></h2>
             <p data-sala-legenda></p>
@@ -91,3 +96,6 @@
     </div>
     <p class="sala-retorno" role="status" data-sala-retorno></p>
 </dialog>
+@if ($perfilAgenda === 'professor')
+    @include('agenda.sumario')
+@endif

@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', '- Perfil')
+@section('title', '- '.__('Perfil'))
 @section('content')
     @php
         // Cada lista é independente. Normalizar apenas o texto visível e conservar o valor recebido.
@@ -38,32 +39,32 @@
                     <div class="mt-6 space-y-4">
                         <!-- Data de Nascimento -->
                         <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-600 font-medium">Data de nascimento:</span>
+                            <span class="text-gray-600 font-medium">{{ __('Data de nascimento') }}:</span>
                             <span
                                 class="text-gray-700">{{ session('estudante.0.d_nascimento') ? \Carbon\Carbon::parse(session('estudante.0.d_nascimento'))->format('d/m/Y') : '—' }}</span>
                         </div>
 
                         <!-- Gênero -->
                         <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-600 font-medium">Género:</span>
+                            <span class="text-gray-600 font-medium">{{ __('Género') }}:</span>
                             <span class="text-gray-700">{{ session('estudante.0.sexo') ?? 'N/A' }}</span>
                         </div>
 
                         <!-- Endereço de E-mail -->
                         <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-600 font-medium text-nowrap me-2">Endereço de e-mail:</span>
+                            <span class="text-gray-600 font-medium text-nowrap me-2">{{ __('Endereço de e-mail') }}:</span>
                             <span class="text-gray-700 truncate">{{ session('user')['email'] ?? 'N/A' }}</span>
                         </div>
 
                         <!-- Contato -->
                         <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-600 font-medium">Contacto:</span>
+                            <span class="text-gray-600 font-medium">{{ __('Contacto') }}:</span>
                             <span class="text-gray-700">{{ session('estudante')[0]['contacto'] ?? 'N/A' }}</span>
                         </div>
 
                         <!-- Endereço -->
                         <div class="flex justify-between items-center text-sm">
-                            <span class="text-gray-600 font-medium text-nowrap">Endereço:</span>
+                            <span class="text-gray-600 font-medium text-nowrap">{{ __('Endereço') }}:</span>
                             <span class="text-gray-700 ms-2 truncate">
                                 {{ (session('estudante')[0]['bairro'] ?? 'N/A') . ', ' . (session('estudante')[0]['distrito_residencia'] ?? 'N/A') . ', ' . (session('estudante')[0]['provincia_residencia'] ?? 'N/A') }}
                             </span>
@@ -96,55 +97,55 @@
 
                                 <!-- Ano acadêmico -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Ano académico:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Ano académico') }}:</span>
                                     <span
                                         class="text-gray-700 ms-2 truncate">{{ Str::title(session('estudante')[0]['anoacademico'] ?? 'N/A') }}</span>
                                 </div>
                                 <!-- Curso -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Curso:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Curso') }}:</span>
                                     <span
-                                        class="text-gray-700 ms-2 truncate">{{ Str::title(session('estudante')[0]['curso'] ?? 'N/A') }}</span>
+                                        class="text-gray-700 ms-2 truncate">{{ TextoAcademico::campo(session('estudante')[0] ?? [], 'curso') ?: 'N/A' }}</span>
                                 </div>
 
                                 <!-- Matrícula ou número de aluno -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Número de aluno:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Número de aluno') }}:</span>
                                     <span
                                         class="text-gray-700">{{ session('estudante')[0]['numero_estudante'] ?? 'N/A' }}</span>
                                 </div>
 
                                 <!-- Turma -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Turma:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Turma') }}:</span>
                                     <span
-                                        class="text-gray-700 ms-2 truncate">{{ Str::title(session('estudante.0.turma') ?? 'N/A') }}</span>
+                                        class="text-gray-700 ms-2 truncate">{{ TextoAcademico::campo(session('estudante')[0] ?? [], 'turma') ?: 'N/A' }}</span>
                                 </div>
 
 
                                 <!-- Edição -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Edição:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Edição') }}:</span>
                                     <span class="text-gray-700">{{ session('estudante')[0]['edicaoret'] ?? 'N/A' }}</span>
                                 </div>
 
                                 <!-- Ano de frequência  -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Ano de frequência:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Ano de frequência') }}:</span>
                                     <span
-                                        class="text-gray-700">{{ session('estudante')[0]['AnoFrequencia'] ?? 'N/A' }}</span>
+                                        class="text-gray-700">{{ TextoAcademico::campo(session('estudante')[0] ?? [], 'AnoFrequencia') ?: 'N/A' }}</span>
                                 </div>
 
                                 <!-- Frequência -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Frequência:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Frequência') }}:</span>
                                     <span
-                                        class="text-gray-700">{{ session('estudante')[0]['frequencia'] ?? 'N/A' }}</span>
+                                        class="text-gray-700">{{ TextoAcademico::campo(session('estudante')[0] ?? [], 'frequencia') ?: 'N/A' }}</span>
                                 </div>
 
                                 <!-- Código da turma -->
                                 <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600 font-medium">Código da turma:</span>
+                                    <span class="text-gray-600 font-medium">{{ __('Código da turma') }}:</span>
                                     <span
                                         class="text-gray-700">{{ session('estudante')[0]['tur_codigo'] ?? 'N/A' }}</span>
                                 </div>
@@ -156,39 +157,39 @@
                     <summary>{{ __('Curso, frequência e turma') }}</summary>
                     <div class="space-y-4 mt-4">
                         <div>
-                            <label for="id_curso" class="block text-sm text-gray-700 font-medium mb-1">Curso</label>
+                            <label for="id_curso" class="block text-sm text-gray-700 font-medium mb-1">{{ __('Curso') }}</label>
                             <select id="id_curso"
                                 class="w-full md:w-auto px-3 py-1.5 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
                                 <option value="">
-                                    Seleccione o curso
+                                    {{ __('Seleccione o curso') }}
                                 </option>
                                 @foreach ($opcoesPerfil['curso'] as $opcao)
-                                    <option value="{{ $opcao['valor'] }}">{{ $opcao['rotulo'] }}</option>
+                                    <option value="{{ $opcao['valor'] }}">{{ TextoAcademico::traduzir($opcao['rotulo']) }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
                             <label for="id_frequencia"
-                                class="block text-sm text-gray-700 font-medium mb-1">Frequência</label>
+                                class="block text-sm text-gray-700 font-medium mb-1">{{ __('Frequência') }}</label>
                             <select id="id_frequencia"
                                 class="w-full md:w-auto px-3 py-1.5 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
                                 <option value="">
-                                    Seleccione a frequência
+                                    {{ __('Seleccione a frequência') }}
                                 </option>
                                 @foreach ($opcoesPerfil['frequencia'] as $chave => $opcao)
-                                    <option value="{{ $opcao['valor'] }}" @selected($chave === $frequenciaActual)>{{ $opcao['rotulo'] }}</option>
+                                    <option value="{{ $opcao['valor'] }}" @selected($chave === $frequenciaActual)>{{ TextoAcademico::traduzir($opcao['rotulo']) }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label for="id_turma" class="block text-sm text-gray-700 font-medium mb-1">Turma</label>
+                            <label for="id_turma" class="block text-sm text-gray-700 font-medium mb-1">{{ __('Turma') }}</label>
                             <select id="id_turma"
                                 class="w-full md:w-auto px-3 py-1.5 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
                                 <option value="">
-                                    Seleccione a turma
+                                    {{ __('Seleccione a turma') }}
                                 </option>
                                 @foreach ($opcoesPerfil['turma'] as $opcao)
-                                    <option value="{{ $opcao['valor'] }}">{{ $opcao['rotulo'] }}</option>
+                                    <option value="{{ $opcao['valor'] }}">{{ TextoAcademico::traduzir($opcao['rotulo']) }}</option>
                                 @endforeach
                             </select>
                         </div>

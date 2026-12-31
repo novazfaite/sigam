@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', '- Situação financeira')
+@section('title', '- '.__('Situação financeira'))
 @section('content')
 <div>
 
@@ -11,7 +12,7 @@
 
             <div class="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
                 <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                    Adicionar Fundo à Bolsa
+                    {{ __('Adicionar Fundo à Bolsa') }}
                 </h3>
                 <button type="button"
                     class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
@@ -22,7 +23,7 @@
                             d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                             clip-rule="evenodd"></path>
                     </svg>
-                    <span class="sr-only">Fechar</span>
+                    <span class="sr-only">{{ __('Fechar') }}</span>
                 </button>
             </div>
 
@@ -46,11 +47,11 @@
                     <div class="flex items-center py-6 space-x-2  border-gray-200  dark:border-gray-600">
                         <button type="submit"
                             class="px-4 py-2 text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:outline-none focus:ring-cyan-300 font-medium rounded-lg text-sm dark:bg-cyan-500 dark:hover:bg-cyan-600 dark:focus:ring-cyan-800">
-                            Confirmar
+                            {{ __('Confirmar') }}
                         </button>
                         <button data-modal-toggle="addFundModal" type="button"
                             class="px-4 py-2 text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:bg-gray-600 dark:hover:text-white dark:focus:ring-gray-600">
-                            Cancelar
+                            {{ __('Cancelar') }}
                         </button>
                     </div>
                 </form>
@@ -65,7 +66,7 @@
 
             <div class="flex items-start justify-between p-4 border-b rounded-t dark:border-gray-600">
                 <h3 class="text-xl font-semibold text-gray-900 dark:text-white">
-                    Verificar o estado de Pagamento de Mpesa
+                    {{ __('Verificar o estado de Pagamento de Mpesa') }}
                 </h3>
                 <button type="button"
                     class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
@@ -76,7 +77,7 @@
                             d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                             clip-rule="evenodd"></path>
                     </svg>
-                    <span class="sr-only">Fechar</span>
+                    <span class="sr-only">{{ __('Fechar') }}</span>
                 </button>
             </div>
 
@@ -85,7 +86,7 @@
                 <form action="{{ route('consultar_estado_transacao') }}" method="POST" class="space-y-6">
                     @csrf
                     <label id="value" class="block w-full mb-1 text-sm text-gray-500">
-                        Por Favor preencha os dados.
+                        {{ __('Por Favor preencha os dados.') }}
                     </label>
                    
                     <input type="number" id="referencia" name="referencia" required
@@ -106,11 +107,11 @@
                     <div class="flex items-center py-6 space-x-2  border-gray-200  dark:border-gray-600">
                         <button type="submit"
                             class="px-4 py-2 text-white bg-cyan-600 hover:bg-cyan-700 focus:ring-4 focus:outline-none focus:ring-cyan-300 font-medium rounded-lg text-sm dark:bg-cyan-500 dark:hover:bg-cyan-600 dark:focus:ring-cyan-800">
-                            Confirmar
+                            {{ __('Confirmar') }}
                         </button>
                         <button data-modal-toggle="addVerifyMpesa" type="button"
                             class="px-4 py-2 text-gray-500 bg-white border border-gray-200 rounded-lg hover:bg-gray-100 hover:text-gray-900 focus:ring-4 focus:outline-none focus:ring-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:border-gray-500 dark:hover:bg-gray-600 dark:hover:text-white dark:focus:ring-gray-600">
-                            Cancelar
+                            {{ __('Cancelar') }}
                         </button>
                     </div>
                 </form>
@@ -133,7 +134,7 @@
                             d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                             clip-rule="evenodd"></path>
                     </svg>
-                    <span class="sr-only">Fechar</span>
+                    <span class="sr-only">{{ __('Fechar') }}</span>
                 </button>
 
                 <div class="p-6 space-y-4 text-center">
@@ -146,7 +147,7 @@
                     <p class="text-sm text-gray-500 ">{{ session('success')['message'] }}</p>
                     <button type="button"
                         class="mt-4 bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-300 "
-                        data-modal-hide="paymentSuccessModal">Fechar</button>
+                        data-modal-hide="paymentSuccessModal">{{ __('Fechar') }}</button>
                 </div>
             </div>
         </div>
@@ -168,7 +169,7 @@
                             d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                             clip-rule="evenodd"></path>
                     </svg>
-                    <span class="sr-only">Fechar</span>
+                    <span class="sr-only">{{ __('Fechar') }}</span>
                 </button>
 
                 <div class="p-6 space-y-4 text-center">
@@ -184,7 +185,7 @@
                     <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                     <button type="button"
                         class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                        data-modal-hide="paymentErrorModal">Fechar</button>
+                        data-modal-hide="paymentErrorModal">{{ __('Fechar') }}</button>
                 </div>
             </div>
         </div>
@@ -302,9 +303,9 @@
     <div
         class="siga-filtros-tabela justify-between">
         <div class="flex flex-col items-center md:flex-row space-y-4 md:space-y-0 md:space-x-4 w-full md:w-auto">
-            <input type="text" id="customSearch" aria-label="Pesquisar registos"
+            <input type="text" id="customSearch" aria-label="{{ __('Pesquisar registos') }}"
                 class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
-                placeholder="Pesquisar..." />
+                placeholder="{{ __('Pesquisar por...') }}" />
             <form action="{{ route('financa') }}" method="GET" id="financaForm" class="w-full">
                 @php
                 $year = date('y');
@@ -320,19 +321,19 @@
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M5 12h14m-7 7V5" />
                 </svg>
-                Adicionar fundos</button>
+                {{ __('Adicionar fundos') }}</button>
                 
                 <button data-modal-target="addVerifyMpesa" data-modal-toggle="addVerifyMpesa" type="button"
                 class="w-auto whitespace-nowrap flex items-center justify-center  bg-cyan-500 hover:bg-cyan-600 text-white rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-600 focus:border-cyan-600"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5 text-white mr-1">
   <path fill-rule="evenodd" d="M10.5 3.75a6.75 6.75 0 1 0 0 13.5 6.75 6.75 0 0 0 0-13.5ZM2.25 10.5a8.25 8.25 0 1 1 14.59 5.28l4.69 4.69a.75.75 0 1 1-1.06 1.06l-4.69-4.69A8.25 8.25 0 0 1 2.25 10.5Z" clip-rule="evenodd" />
 </svg>
 
-                Verificar Mpesa</button>
+                {{ __('Verificar Mpesa') }}</button>
                 
                 
         </div>
         <div class="flex items-center space-x-4 w-full md:w-auto">
-            <label for="rowsPerPage" class="text-sm text-gray-600">Linhas por página:</label>
+            <label for="rowsPerPage" class="text-sm text-gray-600">{{ __('registos por página') }}</label>
             <select id="rowsPerPage"
                 class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
                 <option value="100">100</option>
@@ -347,7 +348,7 @@
         <table id="search-table" class="mx-auto w-full text-left px-4">
             <thead>
                 <tr class="text-gray-900 border-b text-nowrap text-sm md:text-base ">
-                    <th class="uppercase font-medium px-4 py-2">N/O</th>
+                    <th class="uppercase font-medium px-4 py-2">{{ __('N/O') }}</th>
                     <th class="uppercase font-medium px-4 py-2">{{ __('Descrição') }}</th>
                     <th class="uppercase font-medium px-4 py-2 text-center">{{ __('Ano') }}</th>
                     <th class="uppercase font-medium px-4 py-2 text-center">{{ __('D. pagamento') }}</th>
@@ -369,7 +370,7 @@
                 @foreach ($lista_pagamentos as $pagamento)
                 <tr class="even:bg-gray-50 odd:bg-white hover:bg-slate-100">
                     <td class="px-4 py-3 text-gray-700">{{ str_pad($numRow, 2, '0', STR_PAD_LEFT) }}</td>
-                    <td class="px-4 py-3 text-gray-700 text-left">{{ $pagamento['descricao'] }}</td>
+                    <td class="px-4 py-3 text-gray-700 text-left">{{ TextoAcademico::campo($pagamento, 'descricao') }}</td>
                     <td class="px-4 py-3 text-gray-700 text-nowrap text-center">
                         {{ $pagamento['ano'] }}
                     </td>
@@ -417,21 +418,21 @@
                             <div class="flex items-center justify-between p-4 border-b border-gray-100">
                                 <div class="flex items-center gap-3">
                                     <h3 id="payment-modal-title-{{ $numRow }}" class="text-lg font-semibold text-gray-900">
-                                        Pagamento
+                                        {{ __('Pagamento') }}
                                     </h3>
                                     @if($isPaid)
                                     <span class="payment-badge payment-badge-paid">
                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                                         </svg>
-                                        Pago
+                                        {{ __('Pago') }}
                                     </span>
                                     @else
                                     <span class="payment-badge payment-badge-pending">
                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
                                         </svg>
-                                        Pendente
+                                        {{ __('Pendente') }}
                                     </span>
                                     @endif
                                 </div>
@@ -449,9 +450,9 @@
 
                                 {{-- Valor em Destaque --}}
                                 <div class="payment-amount-card text-center">
-                                    <p class="text-sm text-gray-500 mb-1">Valor a pagar</p>
+                                    <p class="text-sm text-gray-500 mb-1">{{ __('Valor a pagar') }}</p>
                                     <p class="payment-amount">{{ $pagamento['valor'] }}</p>
-                                    <p class="text-sm text-gray-600 mt-2">{{ $pagamento['descricao'] }}</p>
+                                    <p class="text-sm text-gray-600 mt-2">{{ TextoAcademico::campo($pagamento, 'descricao') }}</p>
                                 </div>
 
                                 {{-- Dados para Pagamento --}}
@@ -460,16 +461,16 @@
                                         <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>
-                                        <span class="text-sm font-medium text-gray-700">Dados para Pagamento</span>
+                                        <span class="text-sm font-medium text-gray-700">{{ __('Dados para Pagamento') }}</span>
                                     </div>
 
                                     <div class="space-y-0">
                                         <div class="payment-info-row">
-                                            <span class="payment-info-label">Entidade</span>
+                                            <span class="payment-info-label">{{ __('Entidade') }}</span>
                                             <span class="payment-info-value">{{ $pagamento['Entidade'] }}</span>
                                         </div>
                                         <div class="payment-info-row">
-                                            <span class="payment-info-label">Referência</span>
+                                            <span class="payment-info-label">{{ __('Referência') }}</span>
                                             <div class="flex items-center">
                                                 <span class="payment-info-value" id="ref-{{ $numRow }}">{{ $pagamento['referencia'] }}</span>
                                                 <button type="button"
@@ -484,7 +485,7 @@
                                         </div>
                                         @if($isPaid)
                                         <div class="payment-info-row">
-                                            <span class="payment-info-label">Data de Pagamento</span>
+                                            <span class="payment-info-label">{{ __('Data de Pagamento') }}</span>
                                             <span class="payment-info-value text-green-600">{{ $pagamento['dataPagamento'] }}</span>
                                         </div>
                                         @endif
@@ -494,7 +495,7 @@
                                 {{-- Métodos de Pagamento (apenas se não pago) --}}
                                 @if(!$isPaid)
                                 <div>
-                                    <p class="text-sm font-medium text-gray-700 mb-3">Escolha como pagar</p>
+                                    <p class="text-sm font-medium text-gray-700 mb-3">{{ __('Escolha como pagar') }}</p>
                                     <div class="grid grid-cols-1 gap-3">
                                         {{-- M-Pesa --}}
                                         <a href="{{ route('pagamento.mpesa', ['valor' => $valorEncrypted, 'referencia' => $referenciaEncrypted]) }}"
@@ -504,7 +505,7 @@
                                                 class="w-10 h-10 object-contain">
                                             <div class="ml-4">
                                                 <span class="font-semibold text-gray-900">M-Pesa</span>
-                                                <p class="text-xs text-gray-500">Pague com o seu telemóvel</p>
+                                                <p class="text-xs text-gray-500">{{ __('Pague com o seu telemóvel') }}</p>
                                             </div>
                                             <svg class="w-5 h-5 ml-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -522,8 +523,8 @@
                                                     alt="Fundos da Bolsa"
                                                     class="w-10 h-10 object-contain">
                                                 <div class="ml-4">
-                                                    <span class="font-semibold text-gray-900">Fundos da Bolsa</span>
-                                                    <p class="text-xs text-gray-500">Use o saldo disponível</p>
+                                                    <span class="font-semibold text-gray-900">{{ __('Fundos da Bolsa') }}</span>
+                                                    <p class="text-xs text-gray-500">{{ __('Use o saldo disponível') }}</p>
                                                 </div>
                                                 <svg class="w-5 h-5 ml-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -540,7 +541,7 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                     </svg>
-                                    <span>Baixar Recibo (PDF)</span>
+                                    <span>{{ __('Baixar Recibo (PDF)') }}</span>
                                 </a>
 
                             </div>
@@ -567,7 +568,7 @@
                                     <li>
                                         <form action="{{ route('mpesa.initiateC2B') }}">
                                             @csrf
-                                            <span class=" text-sm  text-gray-600">Digite o numero Mpesa</span>
+                                            <span class=" text-sm  text-gray-600">{{ __('Digite o numero Mpesa') }}</span>
                                             <input type="number" id="contact" name="value" required
                                                 class="block w-full text-sm  px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
                                                 placeholder="25884xxxxxxx" />
@@ -601,32 +602,32 @@
 
 {{-- Resumo da conta --}}
 <div class="p-4 mt-4 bg-white  border-t  w-full">
-    <h2 class="text-lg md:text-xl font-semibold text-cyan-700 mb-4">Resumo da Conta</h2>
+    <h2 class="text-lg md:text-xl font-semibold text-cyan-700 mb-4">{{ __('Resumo da Conta') }}</h2>
 
 
     <div class="flex items-center justify-between mb-4">
-        <span class="text-gray-600">Pago:</span>
+        <span class="text-gray-600">{{ __('Pago') }}:</span>
         <span
             class="text-lg md:text-xl font-bold text-yellow-600">{{ $saldos['debito'] != null ? number_format($saldos['debito'], 2, '.', ',') . ' MZN' : 'N/A' }}</span>
     </div>
 
 
     <div class="flex items-center justify-between mb-4">
-        <span class="text-gray-600">Dívida:</span>
+        <span class="text-gray-600">{{ __('Dívida') }}:</span>
         <span
             class="text-lg md:text-xl font-bold text-red-600">{{ $saldos['credito'] != null ? number_format($saldos['credito'], 2, '.', ',') . ' MZN' : 'N/A' }}
         </span>
     </div>
 
     <div class="flex items-center justify-between mb-4">
-        <span class="text-gray-600">Total:</span>
+        <span class="text-gray-600">{{ __('Total') }}:</span>
         <span
             class="text-lg md:text-xl font-bold text-gray-800">{{ ($total = number_format($saldos['debito'] + $saldos['credito'], 2, '.', ',')) != null ? $total . ' MZN' : 'N/A' }}</span>
 
 
     </div>
     <div class="flex items-center justify-between mb-4">
-        <span class="text-gray-600">Saldo disponível:</span>
+        <span class="text-gray-600">{{ __('Saldo disponível') }}:</span>
         <span class="text-lg md:text-xl font-bold text-green-800">
             {{ $saldos['saldo'] != null ? number_format($saldos['saldo'], 2, '.', ',') . ' MZN' : 'N/A' }}
         </span>
@@ -637,7 +638,7 @@
 @else
 <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
     <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-        <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+        <p class="text-gray-600 text-lg font-medium">{{ __('Sem dados para exibir!') }}</p>
     </div>
 </div>
 
@@ -728,7 +729,7 @@
         const paginationInfo = document.getElementById("pagination-info");
 
         let currentPage = 1;
-        let rowsPerPage = parseInt(rowsPerPageSelect.value, 100);
+        let rowsPerPage = parseInt(rowsPerPageSelect.value, 10);
         const originalData = Array.from(table.querySelectorAll("tbody tr"));
 
         // Função para filtrar os dados com base nos inputs
@@ -759,7 +760,10 @@
             tbody.innerHTML = "";
 
             if (filteredData.length === 0) {
-                tbody.innerHTML = "<tr><td colspan='5'>Nenhum resultado encontrado.</td></tr>";
+                tbody.replaceChildren();
+                    const aviso = tbody.insertRow().insertCell();
+                    aviso.colSpan = 5;
+                    aviso.textContent = window.sigaGrelha.noResults;
             } else {
                 paginatedData.forEach(row => tbody.appendChild(row));
             }
@@ -794,7 +798,7 @@
             // Botão "Anterior"
             const prevButton = document.createElement("li");
             const prevLink = document.createElement("a");
-            prevLink.textContent = "Anterior";
+            prevLink.textContent = window.sigaGrelha.previous;
             prevLink.className =
                 `flex items-center justify-center px-3 h-8 leading-tight text-gray-500 cursor-pointer bg-white border border-e-0 border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white`;
             prevLink.disabled = currentPage === 1;
@@ -825,7 +829,7 @@
             // Botão "Próximo"
             const nextButton = document.createElement("li");
             const nextLink = document.createElement("a");
-            nextLink.textContent = "Próximo";
+            nextLink.textContent = window.sigaGrelha.next;
             nextLink.className =
                 `flex items-center justify-center px-3 h-8 leading-tight text-gray-500 cursor-pointer bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white`;
             nextLink.disabled = currentPage === totalPages;
@@ -848,7 +852,8 @@
             const startItem = (currentPage - 1) * rowsPerPage + 1;
             const endItem = Math.min(currentPage * rowsPerPage, totalRows);
 
-            paginationInfo.textContent = `Mostrando ${startItem} até ${endItem} de ${totalRows} itens`;
+            paginationInfo.textContent = window.sigaGrelha.info
+                .replace('{start}', totalRows ? startItem : 0).replace('{end}', endItem).replace('{rows}', totalRows);
         };
 
         // Adicionando listeners aos campos personalizados
@@ -861,7 +866,7 @@
             updateTable();
         });
         rowsPerPageSelect.addEventListener("change", () => {
-            rowsPerPage = parseInt(rowsPerPageSelect.value, 100);
+            rowsPerPage = parseInt(rowsPerPageSelect.value, 10);
             currentPage = 1; // Resetar para a primeira página
             updateTable();
         });

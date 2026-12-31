@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canal, idAula, mensagensNovas, podeGravar } from '../../resources/js/sala-aula.js';
+import { acaoSumario, limitesSumario } from '../../resources/js/sumario-aula.js';
+
+test('a duração integral é fixa, a parcial é inferior à duração e a ausência regista zero', () => {
+    assert.deepEqual(limitesSumario('Dada', 45), {min:45, max:45});
+    assert.deepEqual(limitesSumario('Parcial', 45), {min:1, max:44});
+    assert.deepEqual(limitesSumario('NaoDada', 45), {min:0, max:0});
+});
+
+test('só o sumário pendente ou devolvido oferece acções de escrita', () => {
+    assert.equal(acaoSumario('Pendente'), 'Preencher sumário');
+    assert.equal(acaoSumario('Devolvido'), 'Corrigir sumário');
+    for (const estado of ['Submetido','Confirmado',undefined]) {
+        assert.equal(acaoSumario(estado), 'Ver sumário');
+    }
+});
 
 test('por omissão só abre aulas institucionais já iniciadas, incluindo histórico', () => {
     const agora = new Date('2026-12-22T10:00:00Z');

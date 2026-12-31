@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', '- Pedidos')
+@section('title', '- '.__('Pedidos'))
 
 @section('content')
     <!-- Modal de Sucesso da submissão do pedido -->
@@ -19,7 +20,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -32,7 +33,7 @@
                         <p class="text-sm text-gray-500 "> {!! session('success')['message'] !!}</p>
                         <button type="button"
                             class="mt-4 bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-300 "
-                            data-modal-hide="submitSuccessModal">Fechar</button>
+                            data-modal-hide="submitSuccessModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -53,7 +54,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -68,7 +69,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="submitErrorModal">Fechar</button>
+                            data-modal-hide="submitErrorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -105,6 +106,9 @@
             </li>
         </ul>
     </nav>
+    @if (isset(\App\Support\SessaoPortal::perfisAtendimento(app('session.store'))['estudante']))
+        <a class="atd-link" href="{{ route('atendimento.lista', ['estudante', 'documentos']) }}">{{ __('Acompanhar os meus pedidos e documentos →') }}</a>
+    @endif
 
     <div class="siga-pedidos">
         <h1 class="siga-titulo">{{ __('Pedidos') }}</h1>
@@ -115,7 +119,7 @@
                     <form action="{{ route('pedido_submit') }}" method="POST">
                         @csrf
                         <div class="bg-white border border-gray-200 p-6 rounded-xl shadow-sm">
-                            <h2 class="text-lg font-semibold text-gray-800">{{ $taxa['descricao'] }}</h2>
+                            <h2 class="text-lg font-semibold text-gray-800">{{ TextoAcademico::campo($taxa, 'descricao') }}</h2>
                             <input type="text" name="descricao" value="{{ $taxa['descricao'] }}" hidden>
                             <input type="text" name="curso" value="{{ $taxa['curso'] }}" hidden>
                             <p class="text-gray-500 mt-2 text-sm">{{ $taxa['taxa'] }} MZN</p>
@@ -127,10 +131,10 @@
                                 <select name="frequencia" 
                                     {{ $taxa['descricao'] === 'Declaração de Notas / Frequência' ? 'required' : '' }}
                                     class="mt-4 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-cyan-200 text-sm {{ $taxa['descricao'] !== 'Declaração de Notas / Frequência' ? 'hidden' : '' }}">
-                                    <option value="">Selecione a frequência</option>
+                                    <option value="">{{ __('Selecione a frequência') }}</option>
                                     @foreach ($frequenciaUnica as $frequencia)
                                         <option value="{{ $frequencia }}">
-                                            {{ $frequencia }}
+                                            {{ TextoAcademico::frequencia($frequencia) }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -141,15 +145,15 @@
                                 class="mt-4 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring focus:ring-cyan-200 text-sm 
                                 {{ in_array($taxa['descricao'], ['Teste Perdido', 'Repetição de Cadeira / Módulo', 'Recorreção do Teste', 'Recorreção de Exame', 'Exame Extraordinário', 'Exame de Recorrência', 'Exame Especial']) ? '' : 'hidden' }}
                                  ">
-                                <option value="">Selecione a Disciplina</option>
+                                <option value="">{{ __('Selecione a Disciplina') }}</option>
                                 @foreach ($pedidos['disciplinas'] as $disciplina)
-                                    <option value="{{ $disciplina['dis_id'] }}">{{ $disciplina['disciplina'] }}
+                                    <option value="{{ $disciplina['dis_id'] }}">{{ TextoAcademico::campo($disciplina, 'disciplina') }}
                                     </option>
                                 @endforeach
                             </select>
                             <button
                                 class="mt-6 w-full bg-cyan-600 text-white text-sm font-medium py-2 px-4 rounded-lg hover:bg-cyan-700 transition-colors">
-                                Submeter pedido
+                                {{ __('Submeter pedido') }}
                             </button>
                         </div>
                     </form>
@@ -158,7 +162,7 @@
         @else
             <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
                 <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-                    <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+                    <p class="text-gray-600 text-lg font-medium">{{ __('Sem dados para exibir!') }}</p>
                 </div>
             </div>
         @endif

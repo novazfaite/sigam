@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { normalizar, criarNormalizadorAgenda, incluirEventosLocais, pedidosAgenda, avisoAgenda } from '../../resources/js/agenda-eventos.js';
+import { normalizar, criarNormalizadorAgenda, incluirEventosLocais, pedidosAgenda, eventosVisiveis, avisoAgenda } from '../../resources/js/agenda-eventos.js';
 
 const hora = x => x || null;
 
@@ -113,4 +113,46 @@ test('a falha só do histórico mantém o resumo e uma nova tentativa pede apena
     assert.equal(avisoAgenda('',''),'');
     assert.equal(avisoAgenda(falha, falha), falha);
     assert.equal(avisoAgenda(falha, ''), 'Resumo e indicadores — '+falha);
+});
+
+test('as legendas traduzidas respeitam a identidade, cor e código da turma', () => {
+    const normalizarLista = criarNormalizadorAgenda(hora, 'professor');
+    const original = {title:'Controlo Automático I', disciplina:'Controlo Automático I', codigo_turma:'00123',
+        tipo:'Aula', start:'2027-02-03T08:00:00Z'};
+    const [pt, en] = normalizarLista([original, {...original, legendas:{
+        tipo:'Lesson', rotuloTurma:'Class', title:'Automatic Control I', disciplina:'Automatic Control I'
+    }}]);
+    assert.equal(en.title, 'Lesson · Class 00123 · Automatic Control I');
+    assert.equal(en.tipo, 'Aula');
+    assert.equal(en.disciplina, pt.disciplina);
+    assert.equal(en.color, pt.color);
+});
+
+test('se o resumo expirar, tenta só a semana visível, sem filtros nem indicadores', async () => {
+    const chamadas = [];
+    const erro = Object.assign(new Error('timeout'), {tempoEsgotado:true});
+    const consultar = async (...args) => {
+        chamadas.push(args);
+        if (args[2]) throw erro;
+        return {eventos:[base]};
+    };
+    const pedidos = pedidosAgenda(consultar, '2026-12-31', '2026-12-28', '2027-01-04', {curso:'LEC'});
+    const visiveis = eventosVisiveis(pedidos, () => true);
+    await assert.rejects(pedidos.resumo, erro);
+    assert.deepEqual((await visiveis).eventos, [base]);
+    assert.equal(chamadas.length, 2);
+    assert.deepEqual(chamadas[1], ['2026-12-28', '2027-01-04', false]);
+});
+
+test('a recuperação é limitada e não repete recusas de acesso, vistas antigas ou pedidos simples', async () => {
+    for (const [expirou, actual, filtros, esperadas] of [
+        [false,true,{},1], [true,false,{},1], [true,true,null,1], [true,true,{},2],
+    ]) {
+        let chamadas = 0;
+        const erro = Object.assign(new Error('erro'), {tempoEsgotado:expirou});
+        const pedidos = pedidosAgenda(async () => { chamadas++; throw erro; },
+            '2026-12-31', '2026-12-28', '2027-01-04', filtros);
+        await assert.rejects(eventosVisiveis(pedidos, () => actual), erro);
+        assert.equal(chamadas, esperadas);
+    }
 });

@@ -1,3 +1,4 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 @php
     use App\Classes\Tools;
@@ -5,7 +6,7 @@
     $val = '';
 @endphp
 
-@section('title', '- Minha turma')
+@section('title', '- '.__('Minha turma'))
 @section('content')
     <!-- Modal de Sucesso de envio de e-mail -->
     @if (session('success'))
@@ -22,7 +23,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -35,7 +36,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('success')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-300 "
-                            data-modal-hide="sendEmailSuccessModal">Fechar</button>
+                            data-modal-hide="sendEmailSuccessModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -56,7 +57,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -71,7 +72,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="sendEmailErrorModal">Fechar</button>
+                            data-modal-hide="sendEmailErrorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -116,7 +117,7 @@
         <div class="flex items-center justify-between">
             <h1 class="text-base md:text-2xl font-medium text-gray-900">{{ __('Minha Turma') }}</h1>
             @if (session('estudante'))
-                <p>{{ session('estudante')[0]['turma'] }}</p>
+                <p>{{ TextoAcademico::campo(session('estudante')[0], 'turma') }}</p>
             @endif
         </div>
 
@@ -127,17 +128,17 @@
     <div
         class="siga-filtros-tabela justify-between">
         <div class="flex flex-col items-center md:flex-row space-y-4 md:space-y-0 md:space-x-4 w-full md:w-auto">
-            <input type="text" id="customSearch" aria-label="Pesquisar registos"
+            <input type="text" id="customSearch" aria-label="{{ __('Pesquisar registos') }}"
                 class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500"
-                placeholder="Pesquisar..." />
+                placeholder="{{ __('Pesquisar por...') }}" />
 
             <select id="id_frequencia"
                 class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
-                <option value="">{{ $anoo = session()->has('aano') ? session('aano') : 'Seleciona a frequência' }}
+                <option value="">{{ session()->has('aano') ? TextoAcademico::frequencia(session('aano')) : __('Seleccionar frequência') }}
                 </option>
                 @foreach (session('estudante') as $c)
                     <option value="{{ $c['frequencia'] }}" <?= $val == $c['frequencia'] ? 'selected' : '' ?>>
-                        {{ $c['frequencia'] }} ano</option>
+                        {{ TextoAcademico::frequencia($c['frequencia'], true) }}</option>
                 @endforeach
             </select>
             <label for="btn_submit"
@@ -146,7 +147,7 @@
 
         </div>
         <div class="flex items-center space-x-4 w-full md:w-auto">
-            <label for="rowsPerPage" class="text-sm text-gray-600">Linhas por página:</label>
+            <label for="rowsPerPage" class="text-sm text-gray-600">{{ __('registos por página') }}</label>
             <select id="rowsPerPage"
                 class="w-full md:w-auto px-3 py-2 border border-gray-300 rounded-md bg-gray-50 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
                 <option value="100">100</option>
@@ -169,13 +170,13 @@
                         <path
                             d="M20.677 4.117A1.996 1.996 0 0 0 20 4H4c-.225 0-.44.037-.642.105l.758.607L12 10.742 19.9 4.7l.777-.583Z" />
                     </svg>
-                    <span class="text-nowrap"> Enviar email</span>
+                    <span class="text-nowrap"> {{ __('Enviar email') }}</span>
                 </button>
 
                 <table id="search-table" class="mx-auto w-full text-left px-4">
                     <thead>
                         <tr class="text-gray-900 border-b text-sm md:text-base dark:text-white">
-                            <th scope="col" class="uppercase font-medium px-4 py-2">N/O</th>
+                            <th scope="col" class="uppercase font-medium px-4 py-2">{{ __('N/O') }}</th>
                             <th scope="col" class="uppercase font-medium px-4 py-2 text-left">{{ __('Nome') }}</th>
                             <th scope="col" class="uppercase font-medium px-4 py-2 text-left">{{ __('Email') }}</th>
                             <th scope="col" class="uppercase font-medium px-4 py-2 text-left">{{ __('Contato') }}</th>
@@ -221,7 +222,7 @@
     @else
         <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
             <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-                <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+                <p class="text-gray-600 text-lg font-medium">{{ __('Sem dados para exibir!') }}</p>
             </div>
         </div>
     @endif
@@ -275,7 +276,7 @@
             const paginationInfo = document.getElementById("pagination-info");
 
             let currentPage = 1;
-            let rowsPerPage = parseInt(rowsPerPageSelect.value, 100);
+            let rowsPerPage = parseInt(rowsPerPageSelect.value, 10);
             const originalData = Array.from(table.querySelectorAll("tbody tr"));
 
             // Função para filtrar os dados com base nos inputs
@@ -304,7 +305,10 @@
                 tbody.innerHTML = "";
 
                 if (filteredData.length === 0) {
-                    tbody.innerHTML = "<tr><td colspan='5'>Nenhum resultado encontrado.</td></tr>";
+                    tbody.replaceChildren();
+                    const aviso = tbody.insertRow().insertCell();
+                    aviso.colSpan = 5;
+                    aviso.textContent = window.sigaGrelha.noResults;
                 } else {
                     paginatedData.forEach(row => tbody.appendChild(row));
                 }
@@ -339,7 +343,7 @@
                 // Botão "Anterior"
                 const prevButton = document.createElement("li");
                 const prevLink = document.createElement("a");
-                prevLink.textContent = "Anterior";
+                prevLink.textContent = window.sigaGrelha.previous;
                 prevLink.className =
                     `flex items-center justify-center px-3 h-8 leading-tight text-gray-500 cursor-pointer bg-white border border-e-0 border-gray-300 rounded-l-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white`;
                 prevLink.disabled = currentPage === 1;
@@ -370,7 +374,7 @@
                 // Botão "Próximo"
                 const nextButton = document.createElement("li");
                 const nextLink = document.createElement("a");
-                nextLink.textContent = "Próximo";
+                nextLink.textContent = window.sigaGrelha.next;
                 nextLink.className =
                     `flex items-center justify-center px-3 h-8 leading-tight text-gray-500 cursor-pointer bg-white border border-gray-300 rounded-r-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white`;
                 nextLink.disabled = currentPage === totalPages;
@@ -393,7 +397,8 @@
                 const startItem = (currentPage - 1) * rowsPerPage + 1;
                 const endItem = Math.min(currentPage * rowsPerPage, totalRows);
 
-                paginationInfo.textContent = `Mostrando ${startItem} até ${endItem} de ${totalRows} itens`;
+                paginationInfo.textContent = window.sigaGrelha.info
+                    .replace('{start}', totalRows ? startItem : 0).replace('{end}', endItem).replace('{rows}', totalRows);
             };
 
             // Adicionando listeners aos campos personalizados
@@ -406,7 +411,7 @@
                 updateTable();
             });
             rowsPerPageSelect.addEventListener("change", () => {
-                rowsPerPage = parseInt(rowsPerPageSelect.value, 100);
+                rowsPerPage = parseInt(rowsPerPageSelect.value, 10);
                 currentPage = 1; // Resetar para a primeira página
                 updateTable();
             });

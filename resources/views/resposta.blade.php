@@ -1,6 +1,7 @@
+@use('App\Support\TextoAcademico')
 @extends('layouts.app')
 
-@section('title', '- Respostas')
+@section('title', '- '.__('Respostas'))
 
 @section('content')
     <!-- Modal de erro na listagem de dados-->
@@ -18,7 +19,7 @@
                                 d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                                 clip-rule="evenodd"></path>
                         </svg>
-                        <span class="sr-only">Fechar</span>
+                        <span class="sr-only">{{ __('Fechar') }}</span>
                     </button>
 
                     <div class="p-6 space-y-4 text-center">
@@ -33,7 +34,7 @@
                         <p class="text-sm text-gray-500 ">{{ session('error')['message'] }}</p>
                         <button type="button"
                             class="mt-4 bg-red-500 hover:bg-red-600 text-white font-medium py-2 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 "
-                            data-modal-hide="errorModal">Fechar</button>
+                            data-modal-hide="errorModal">{{ __('Fechar') }}</button>
                     </div>
                 </div>
             </div>
@@ -56,8 +57,8 @@
                     <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="m9 5 7 7-7 7" />
                 </svg>
-                <a href="{{ route('nota_frequencia') }}"
-                    class="ms-1 text-sm md:text-base font-medium text-gray-700 hover:text-sky-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">{{ __('Nota Frequência') }}</a>
+                <a href="{{ route('pedidos') }}"
+                    class="ms-1 text-sm md:text-base font-medium text-gray-700 hover:text-sky-600 md:ms-2 dark:text-gray-400 dark:hover:text-white">{{ __('Pedidos') }}</a>
             </li>
             <li class="flex items-center">
                 <svg class="w-4 h-4 text-gray-800 " aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
@@ -70,6 +71,9 @@
             </li>
         </ul>
     </nav>
+    @if (isset(\App\Support\SessaoPortal::perfisAtendimento(app('session.store'))['estudante']))
+        <a class="atd-link" href="{{ route('atendimento.lista', ['estudante', 'documentos']) }}">{{ __('Acompanhar os meus pedidos e documentos →') }}</a>
+    @endif
 
 
     <div
@@ -82,7 +86,7 @@
                 <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                     d="M5 12h14m-7 7V5" />
             </svg>
-            Novo pedido
+            {{ __('Novo pedido') }}
         </a>
     </div>
 
@@ -94,7 +98,7 @@
             <table id="search-table" class="w-full text-left">
                 <thead>
                     <tr class="text-gray-900 border-b text-sm md:text-base  text-nowrap">
-                        <th class="uppercase font-medium px-4 py-2">N/O</th>
+                        <th class="uppercase font-medium px-4 py-2">{{ __('N/O') }}</th>
                         <th class="uppercase font-medium px-4 py-2">{{ __('Descrição') }}</th>
                         <th class="uppercase font-medium px-4 py-2">{{ __('Disciplina') }}</th>
                         <th class="uppercase font-medium px-4 py-2">{{ __('Estado') }}</th>
@@ -108,13 +112,13 @@
                         <tr class="even:bg-gray-50 odd:bg-white hover:bg-slate-100 ">
                             <td class="px-4 py-3 text-gray-700 ">
                                 {{ str_pad($numRow, 2, '0', STR_PAD_LEFT) }}</td>
-                            <td class="px-4 py-3 text-gray-700 ">{{ $resposta['descricao'] }}</td>
+                            <td class="px-4 py-3 text-gray-700 ">{{ TextoAcademico::campo($resposta, 'descricao') }}</td>
                             <td class="px-4 py-3 text-gray-700 ">
-                                {{ $resposta['disciplina'] != null ? $resposta['disciplina'] : 'N/A' }}</td>
+                                {{ $resposta['disciplina'] != null ? TextoAcademico::campo($resposta, 'disciplina') : 'N/A' }}</td>
                             <td class="px-4 py-3 text-gray-700 text-sm text-nowrap">
                                 <span
                                     class="text-xs font-medium me-2 px-2.5 py-0.5 rounded-full {{ $resposta['estado'] === 'Em análise' ? ' bg-yellow-100 text-yellow-800 ' : ' bg-green-100 text-green-800' }} ">
-                                    {{ $resposta['estado'] }}
+                                    {{ TextoAcademico::estado($resposta['estado']) }}
                                 </span>
                             </td>
                         </tr>
@@ -129,7 +133,7 @@
     @else
         <div class="flex items-center justify-center p-4 bg-white h-[60vh] w-full">
             <div class="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full border">
-                <p class="text-gray-600 text-lg font-medium">Sem dados para exibir!</p>
+                <p class="text-gray-600 text-lg font-medium">{{ __('Sem dados para exibir!') }}</p>
             </div>
         </div>
     @endif
@@ -144,15 +148,7 @@
                 paging: true,
                 perPage: 20,
                 perPageSelect: [20, 25, 30, 50],
-                labels: {
-                    placeholder: "Pesquisar por...",
-                    perPage: "registros por página",
-                    noRows: "Nenhum registro encontrado",
-                    info: "Mostrando {start} a {end} de {rows} registros",
-                    infoFiltered: " - filtrado de {rows} registros no total",
-                    previous: "Anterior",
-                    next: "Próximo",
-                }
+                labels: { ...window.sigaGrelha }
             });
         }
     </script>
